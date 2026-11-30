@@ -22,6 +22,7 @@ const DEFAULT_SKILLS = [
   { id: 'sql', name: 'SQL', slug: 'sql' },
   { id: 'data-analysis', name: 'Data Analysis', slug: 'data-analysis' },
   { id: 'software-testing', name: 'Software Testing', slug: 'software-testing' },
+  { id: 'gen-ai', name: 'Gen AI', slug: 'gen-ai' },
 ];
 
 export const AdminSkillCurriculum = () => {
@@ -242,7 +243,7 @@ export const AdminSkillCurriculum = () => {
             <span>Skill Curriculum & Tasks</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Manage 3-level progressive tasks and GitHub repository mappings for Python, Java, SQL, Data Analysis, and Software Testing.
+            Manage 3-level progressive tasks and GitHub repository mappings for Python, Java, SQL, Data Analysis, Software Testing, and Gen AI.
           </p>
         </div>
 

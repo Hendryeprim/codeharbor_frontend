@@ -97,6 +97,26 @@ export const SKILL_PROJECT_PRESETS = {
       'Performance & Boundary Condition Stress Testing',
     ],
   },
+  'gen-ai': {
+    skillName: 'Gen AI',
+    title: 'Generative AI & Autonomous Agent Workflow System',
+    description: 'End-to-end Generative AI platform: prompt engineering, RAG (Retrieval-Augmented Generation) with vector embeddings, LLM guardrails, and autonomous tool-calling agents.',
+    projectType: 'Real-Time Project',
+    framework: 'LangChain / LlamaIndex / Python',
+    database: 'PostgreSQL (pgvector) / ChromaDB',
+    frontend: 'Streamlit / Next.js AI Copilot Dashboard',
+    difficulty: 'Medium',
+    priority: 'High',
+    objective: 'Develop production-ready Gen AI applications featuring multi-turn conversational agents with memory, vector search retrieval, and tool-calling execution.',
+    technicalRequirements: 'Python 3.10+, LangChain, OpenAI / Gemini API, pgvector / ChromaDB, PyTest for LLM evaluation, Pydantic guardrail schemas.',
+    requirements: [
+      'Structured Prompt Engineering & JSON Output Validation',
+      'Document Chunking & Vector Embedding Cosine Search',
+      'RAG Knowledge Base Pipeline with Grounded Source Citations',
+      'Conversational Memory Buffer with Automatic Older-Turn Summarization',
+      'ReAct Pattern Autonomous Agent with Tool-Calling & Guardrails',
+    ],
+  },
   'python': {
     skillName: 'Python',
     title: 'Python Enterprise Backend & REST API Platform',
@@ -125,6 +145,7 @@ export const getSkillPreset = (skillStr) => {
   if (s.includes('sql') || s.includes('database')) return SKILL_PROJECT_PRESETS['sql'];
   if (s.includes('java') || s.includes('spring')) return SKILL_PROJECT_PRESETS['java'];
   if (s.includes('test') || s.includes('qa')) return SKILL_PROJECT_PRESETS['software-testing'];
+  if (s.includes('gen') || s.includes('ai') || s.includes('llm') || s.includes('generative')) return SKILL_PROJECT_PRESETS['gen-ai'];
   return SKILL_PROJECT_PRESETS['python'];
 };
 
