@@ -217,8 +217,25 @@ export const AdminCreateProject = () => {
     'Practice Project',
   ];
 
-  const applySkillPreset = (skillName, force = true) => {
+  const applySkillPreset = (skillName, force = true, manualOverride = false) => {
     if (!skillName) return;
+    const s = skillName.toLowerCase();
+    const isGenAi = s.includes('gen') || s.includes('ai') || s.includes('generative');
+
+    // For Gen AI, leave blank by default for manual creation unless explicitly requested
+    if (isGenAi && !manualOverride) {
+      setTitle('');
+      setProjectType('Real-Time Project');
+      setFramework('');
+      setDatabase('');
+      setFrontend('');
+      setObjective('');
+      setDescription('');
+      setTechnicalRequirements('');
+      setRequirements([]);
+      return;
+    }
+
     const preset = getSkillPreset(skillName);
     if (!preset) return;
 
@@ -455,15 +472,33 @@ export const AdminCreateProject = () => {
               <span>2. Project Classification & Technology Stack</span>
             </h2>
             {selectedEmployee && (
-              <button
-                type="button"
-                onClick={() => applySkillPreset(selectedEmployee.primarySkill, true)}
-                className="text-[11px] font-mono font-bold px-3 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 transition-colors flex items-center gap-1.5 self-start sm:self-auto"
-                title="Reload recommended technical project template for this employee's skill"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
-                <span>Auto-Fill for {selectedEmployee.primarySkill}</span>
-              </button>
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTitle('');
+                    setDescription('');
+                    setFramework('');
+                    setDatabase('');
+                    setFrontend('');
+                    setObjective('');
+                    setTechnicalRequirements('');
+                    setRequirements([]);
+                  }}
+                  className="text-[11px] font-mono font-bold px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                >
+                  Manual Entry
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applySkillPreset(selectedEmployee.primarySkill, true, true)}
+                  className="text-[11px] font-mono font-bold px-3 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 transition-colors flex items-center gap-1.5"
+                  title="Load template presets"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
+                  <span>Auto-Fill for {selectedEmployee.primarySkill}</span>
+                </button>
+              </div>
             )}
           </div>
 
