@@ -388,7 +388,7 @@ export const employeeCurriculumAPI = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  streamTerminal: async (taskId, sessionId, { onStdout, onStderr, onExit, signal }) => {
+  streamTerminal: async (taskId, sessionId, { onStdout, onStderr, onPreview, onExit, signal }) => {
     const token = getAuthToken();
     const res = await fetch(`${API_BASE_URL}/employee/curriculum/tasks/${taskId}/terminal/${sessionId}/stream`, {
       method: 'GET',
@@ -423,6 +423,7 @@ export const employeeCurriculumAPI = {
           const parsed = JSON.parse(dataLine);
           if (eventType === 'stdout') onStdout?.(parsed.text || '');
           else if (eventType === 'stderr') onStderr?.(parsed.text || '');
+          else if (eventType === 'preview') onPreview?.(parsed);
           else if (eventType === 'exit') onExit?.(parsed);
         } catch {}
       }
@@ -435,6 +436,10 @@ export const employeeCurriculumAPI = {
     }),
   stopTerminal: (taskId, sessionId) =>
     apiRequest(`/employee/curriculum/tasks/${taskId}/terminal/${sessionId}/stop`, {
+      method: 'POST',
+    }),
+  stopPreview: (taskId) =>
+    apiRequest(`/employee/curriculum/tasks/${taskId}/preview/stop`, {
       method: 'POST',
     }),
   getEnvStatus: (taskId, projectFiles = []) =>

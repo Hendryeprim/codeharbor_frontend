@@ -52,11 +52,13 @@ export const EmployeeCodingWorkspace = () => {
     envLoading,
     creatingVenv,
     cwd,
+    livePreviewUrl,
     refreshEnv,
     createVenv,
     runSession,
     sendInput,
     stopProcess,
+    stopPreview,
     clearOutput,
   } = useInteractiveTerminal({
     taskId,
@@ -575,10 +577,12 @@ export const EmployeeCodingWorkspace = () => {
             envLoading={envLoading}
             creatingVenv={creatingVenv}
             cwd={cwd}
+            livePreviewUrl={livePreviewUrl}
             onRunFile={(targetPath, cmd) => handleRunFileTarget(targetPath, cmd)}
             onRunCommand={handleRunCommand}
             onSendInput={sendInput}
             onStopProcess={stopProcess}
+            onStopPreview={stopPreview}
             onClearOutput={clearOutput}
             onRefreshEnv={() => refreshEnv(repoFiles)}
             onCreateVenv={() => createVenv(repoFiles)}

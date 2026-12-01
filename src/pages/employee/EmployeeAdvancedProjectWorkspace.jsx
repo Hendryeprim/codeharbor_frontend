@@ -50,11 +50,13 @@ export const EmployeeAdvancedProjectWorkspace = () => {
     envLoading,
     creatingVenv,
     cwd,
+    livePreviewUrl,
     refreshEnv,
     createVenv,
     runSession,
     sendInput,
     stopProcess,
+    stopPreview,
     clearOutput,
   } = useInteractiveTerminal({
     taskId,
@@ -470,10 +472,12 @@ export const EmployeeAdvancedProjectWorkspace = () => {
             envLoading={envLoading}
             creatingVenv={creatingVenv}
             cwd={cwd}
+            livePreviewUrl={livePreviewUrl}
             onRunFile={(targetPath, cmd) => handleRunProject(targetPath, cmd)}
             onRunCommand={handleRunCommand}
             onSendInput={sendInput}
             onStopProcess={stopProcess}
+            onStopPreview={stopPreview}
             onClearOutput={clearOutput}
             onRefreshEnv={() => refreshEnv(files)}
             onCreateVenv={() => createVenv(files)}

@@ -10,6 +10,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
   const [envLoading, setEnvLoading] = useState(false);
   const [creatingVenv, setCreatingVenv] = useState(false);
   const [cwd, setCwd] = useState('');
+  const [livePreviewUrl, setLivePreviewUrl] = useState('');
 
   const refreshEnv = useCallback(
     async (files = []) => {
@@ -138,6 +139,11 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
               stderr: (prev?.stderr || '') + chunk,
             }));
           },
+          onPreview: (info) => {
+            if (info?.previewUrl) {
+              setLivePreviewUrl(info.previewUrl);
+            }
+          },
           onExit: (info) => {
             setExecutionResult((prev) => ({
               ...(prev || {}),
@@ -145,6 +151,9 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
               exitCode: info?.exitCode ?? 0,
               success: (info?.exitCode ?? 0) === 0,
             }));
+            if (info?.previewUrl) {
+              setLivePreviewUrl(info.previewUrl);
+            }
             if (info?.cwd !== undefined) setCwd(info.cwd);
             if (info?.venv) {
               setEnvStatus((prev) => (prev ? { ...prev, venv: info.venv } : prev));
@@ -206,6 +215,13 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
 
   const clearOutput = useCallback(() => setExecutionResult(null), []);
 
+  const stopPreview = useCallback(async () => {
+    try {
+      await employeeCurriculumAPI.stopPreview(taskId);
+    } catch {}
+    setLivePreviewUrl('');
+  }, [taskId]);
+
   return {
     running,
     terminalSessionId,
@@ -215,11 +231,13 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
     envLoading,
     creatingVenv,
     cwd,
+    livePreviewUrl,
     refreshEnv,
     createVenv,
     runSession,
     sendInput,
     stopProcess,
+    stopPreview,
     clearOutput,
   };
 };
