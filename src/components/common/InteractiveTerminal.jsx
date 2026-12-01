@@ -18,8 +18,11 @@ import {
   ArrowUpCircle,
   ExternalLink,
   MonitorPlay,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { detectLanguageInfo, resolveTerminalCommand } from '../../utils/languageDetect';
+import { getFullPreviewUrl } from '../../services/api';
 
 export const InteractiveTerminal = ({
   files = [],
@@ -43,6 +46,8 @@ export const InteractiveTerminal = ({
   onCreateVenv,
 }) => {
   const [previewKey, setPreviewKey] = useState(0);
+  const [previewExpanded, setPreviewExpanded] = useState(false);
+  const resolvedPreviewUrl = livePreviewUrl ? getFullPreviewUrl(livePreviewUrl) : '';
   const [commandInput, setCommandInput] = useState('');
   const [history, setHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -475,9 +480,15 @@ export const InteractiveTerminal = ({
         </button>
       </form>
       {/* Live App Preview Panel (Streamlit / Gen AI Web UI) */}
-      {livePreviewUrl && (
-        <div className="border-t border-purple-500/30 bg-[#0A0E1B]">
-          <div className="px-4 py-2 bg-[#140F28] border-b border-purple-500/30 flex items-center justify-between gap-2">
+      {resolvedPreviewUrl && (
+        <div
+          className={
+            previewExpanded
+              ? 'fixed inset-3 z-50 rounded-2xl overflow-hidden border border-purple-500/50 bg-[#0A0E1B] shadow-2xl flex flex-col'
+              : 'border-t border-purple-500/30 bg-[#0A0E1B]'
+          }
+        >
+          <div className="px-4 py-2 bg-[#140F28] border-b border-purple-500/30 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <MonitorPlay className="w-3.5 h-3.5 text-purple-300 shrink-0" />
@@ -495,8 +506,17 @@ export const InteractiveTerminal = ({
                 <RefreshCw className="w-3 h-3" />
                 <span>Reload</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setPreviewExpanded((prev) => !prev)}
+                className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-200 flex items-center gap-1 transition"
+                title={previewExpanded ? 'Exit Fullscreen' : 'Expand UI'}
+              >
+                {previewExpanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+                <span>{previewExpanded ? 'Minimize' : 'Expand'}</span>
+              </button>
               <a
-                href={livePreviewUrl}
+                href={resolvedPreviewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-2.5 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-[10px] font-mono font-bold text-purple-200 flex items-center gap-1 transition"
@@ -507,7 +527,10 @@ export const InteractiveTerminal = ({
               {onStopPreview && (
                 <button
                   type="button"
-                  onClick={onStopPreview}
+                  onClick={() => {
+                    setPreviewExpanded(false);
+                    onStopPreview();
+                  }}
                   className="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-[10px] font-mono font-bold text-rose-300 transition"
                 >
                   Stop
@@ -515,10 +538,10 @@ export const InteractiveTerminal = ({
               )}
             </div>
           </div>
-          <div className="h-[420px] bg-white">
+          <div className={previewExpanded ? 'flex-1 bg-white' : 'h-[420px] bg-white'}>
             <iframe
-              key={`${livePreviewUrl}-${previewKey}`}
-              src={livePreviewUrl}
+              key={`${resolvedPreviewUrl}-${previewKey}`}
+              src={resolvedPreviewUrl}
               title="Live Gen AI App Preview"
               className="w-full h-full border-0"
               sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads"

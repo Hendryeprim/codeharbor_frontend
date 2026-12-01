@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { employeeCurriculumAPI } from '../services/api';
+import { employeeCurriculumAPI, getFullPreviewUrl } from '../services/api';
 import { detectLanguageInfo } from '../utils/languageDetect';
 
 export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) => {
@@ -141,7 +141,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
           },
           onPreview: (info) => {
             if (info?.previewUrl) {
-              setLivePreviewUrl(info.previewUrl);
+              setLivePreviewUrl(getFullPreviewUrl(info.previewUrl));
             }
           },
           onExit: (info) => {
@@ -152,7 +152,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
               success: (info?.exitCode ?? 0) === 0,
             }));
             if (info?.previewUrl) {
-              setLivePreviewUrl(info.previewUrl);
+              setLivePreviewUrl(getFullPreviewUrl(info.previewUrl));
             }
             if (info?.cwd !== undefined) setCwd(info.cwd);
             if (info?.venv) {
