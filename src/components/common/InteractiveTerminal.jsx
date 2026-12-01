@@ -429,10 +429,21 @@ export const InteractiveTerminal = ({
           </div>
         ) : (
           <p className="text-slate-600 italic">
-            Try <span className="text-slate-400">python {activeFile || 'main.py'}</span>,{' '}
-            <span className="text-slate-400">pip list</span>,{' '}
-            <span className="text-slate-400">pip install -r requirements.txt</span>,{' '}
-            <span className="text-slate-400">cd</span>, or <span className="text-slate-400">ls</span>.
+            {langInfo.id === 'sql' || langInfo.id === 'plsql' ? (
+              <>
+                Click <span className="text-slate-400">Run Code</span> or type SQL queries like{' '}
+                <span className="text-slate-400">SHOW TABLES;</span>,{' '}
+                <span className="text-slate-400">SELECT * FROM customers;</span>, or{' '}
+                <span className="text-slate-400">DESC accounts;</span>.
+              </>
+            ) : (
+              <>
+                Try <span className="text-slate-400">python {activeFile || 'main.py'}</span>,{' '}
+                <span className="text-slate-400">pip list</span>,{' '}
+                <span className="text-slate-400">pip install -r requirements.txt</span>,{' '}
+                <span className="text-slate-400">cd</span>, or <span className="text-slate-400">ls</span>.
+              </>
+            )}
           </p>
         )}
       </div>
