@@ -7,6 +7,16 @@ export const detectLanguageInfo = (filename = '', fallbackSkill = 'python') => {
 
   const map = {
     '.py': { id: 'python', label: 'Python', runPrefix: 'python', badgeClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30' },
+    '.ipynb': { id: 'ipynb', label: 'Jupyter Notebook', runPrefix: 'jupyter', badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
+    '.xlsx': { id: 'excel', label: 'Excel', runPrefix: 'excel', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+    '.xlsm': { id: 'excel', label: 'Excel Macro', runPrefix: 'excel', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+    '.xls': { id: 'excel', label: 'Excel', runPrefix: 'excel', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+    '.xlsb': { id: 'excel', label: 'Excel Binary', runPrefix: 'excel', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+    '.csv': { id: 'csv', label: 'CSV Dataset', runPrefix: 'csv', badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+    '.pbix': { id: 'powerbi', label: 'Power BI', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+    '.pbit': { id: 'powerbi', label: 'Power BI Template', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+    '.dax': { id: 'dax', label: 'Power BI DAX', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+    '.pq': { id: 'dax', label: 'Power Query (M)', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.js': { id: 'javascript', label: 'JavaScript', runPrefix: 'node', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.mjs': { id: 'javascript', label: 'JavaScript', runPrefix: 'node', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.cjs': { id: 'javascript', label: 'JavaScript', runPrefix: 'node', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
@@ -77,9 +87,12 @@ export const resolveTerminalCommand = (rawInput, files = []) => {
     return { type: 'shell', command: trimmed };
   }
 
-  // Strip known runner prefixes: python, python3, node, java, sql, run
+  // Strip known runner prefixes: python, python3, node, java, sql, excel, csv, powerbi, jupyter, run
   const parts = trimmed.split(/\s+/);
-  const runners = new Set(['python', 'python3', 'py', 'node', 'java', 'javac', 'sql', 'plsql', 'sqlite3', 'run']);
+  const runners = new Set([
+    'python', 'python3', 'py', 'node', 'java', 'javac',
+    'sql', 'plsql', 'sqlite3', 'excel', 'csv', 'powerbi', 'pbi', 'jupyter', 'notebook', 'run',
+  ]);
   let candidate = trimmed;
   if (parts.length >= 2 && runners.has(parts[0].toLowerCase())) {
     candidate = parts.slice(1).join(' ').replace(/^["']|["']$/g, '');

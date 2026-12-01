@@ -103,9 +103,13 @@ export const EmployeeAdvancedProjectWorkspace = () => {
                 const mapped = repoRes.files.map((f) => ({
                   filename: f.path || f.filename,
                   content: f.content ?? '',
+                  ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
                 }));
                 setFiles(mapped);
-                const preferred = mapped.find((f) => /^(main|app|index)\.(py|java|js|sql|pls|plsql)$/i.test(f.filename)) || mapped[0];
+                const preferred =
+                  mapped.find((f) => /^(main|app|analysis|eda|dashboard|index)\.(py|ipynb|java|js|sql|pls|plsql)$/i.test(f.filename)) ||
+                  mapped.find((f) => /\.(py|ipynb|sql|xlsx|xlsm|xls|csv|pbix|pbit|dax|pq|java|js)$/i.test(f.filename)) ||
+                  mapped[0];
                 setActiveFile(preferred.filename);
               }
             } catch (rErr) {
@@ -420,12 +424,25 @@ export const EmployeeAdvancedProjectWorkspace = () => {
               </div>
             </div>
 
-            <textarea
-              value={currentFileObj?.content || ''}
-              onChange={(e) => handleContentChange(e.target.value)}
-              spellCheck="false"
-              className="w-full h-80 p-4 rounded-2xl bg-[#070A12] border border-slate-800 text-emerald-400 font-mono text-xs focus:outline-none focus:border-cyan-500 leading-relaxed resize-y selection:bg-cyan-500/30"
-            />
+            {currentFileObj?.isBinary ? (
+              <div className="w-full h-80 p-6 rounded-2xl bg-[#070A12] border border-emerald-500/30 flex flex-col items-center justify-center text-center gap-3">
+                <FileCode2 className="w-10 h-10 text-emerald-400" />
+                <p className="text-sm font-bold text-white">{activeFile}</p>
+                <p className="text-xs text-slate-400 max-w-md font-mono">
+                  {currentFileObj.content || 'Binary Excel / Power BI dataset loaded in workspace.'}
+                </p>
+                <p className="text-[11px] text-cyan-400 font-mono">
+                  Click &quot;Run ({activeFile})&quot; below to inspect sheets, columns, visuals &amp; DAX measures in Terminal.
+                </p>
+              </div>
+            ) : (
+              <textarea
+                value={currentFileObj?.content || ''}
+                onChange={(e) => handleContentChange(e.target.value)}
+                spellCheck="false"
+                className="w-full h-80 p-4 rounded-2xl bg-[#070A12] border border-slate-800 text-emerald-400 font-mono text-xs focus:outline-none focus:border-cyan-500 leading-relaxed resize-y selection:bg-cyan-500/30"
+              />
+            )}
 
             <div className="flex items-center justify-between pt-2">
               <button

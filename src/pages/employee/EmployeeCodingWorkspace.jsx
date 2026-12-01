@@ -78,12 +78,17 @@ export const EmployeeCodingWorkspace = () => {
 
   const pickPreferredFile = (filesList) => {
     if (!filesList || filesList.length === 0) return null;
-    const preferredNames = ['main.py', 'app.py', 'index.py', 'solution.py', 'Main.java', 'main.sql', 'query.sql'];
+    const preferredNames = [
+      'main.py', 'app.py', 'analysis.py', 'eda.py', 'dashboard.py', 'index.py', 'solution.py',
+      'main.ipynb', 'analysis.ipynb', 'Main.java', 'main.sql', 'queries.sql', 'query.sql',
+    ];
     for (const pref of preferredNames) {
       const found = filesList.find((f) => (f.path || f.filename).toLowerCase() === pref.toLowerCase());
       if (found) return found;
     }
-    const codeFile = filesList.find((f) => /\.(py|java|sql|pls|plsql|js|ts|jsx|tsx|html|css)$/i.test(f.path || f.filename));
+    const codeFile = filesList.find((f) =>
+      /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|html|css|xlsx|xlsm|xls|csv|pbix|pbit|dax|pq)$/i.test(f.path || f.filename)
+    );
     return codeFile || filesList[0];
   };
 
@@ -196,6 +201,7 @@ export const EmployeeCodingWorkspace = () => {
       const filesPayload = repoFiles.map((f) => ({
         filename: f.path || f.filename,
         content: f.content ?? '',
+        ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
       }));
       await employeeCurriculumAPI.downloadTaskZip(taskId, filesPayload, safeName);
     } catch (err) {
@@ -231,7 +237,7 @@ export const EmployeeCodingWorkspace = () => {
       setCode(codeToRun);
     }
 
-    if (!codeToRun || !codeToRun.trim()) {
+    if ((!codeToRun || !codeToRun.trim()) && !fileObj?.isBinary) {
       setExecutionResult({
         stdout: '',
         stderr: 'Please write code in the editor before running.',
@@ -520,13 +526,26 @@ export const EmployeeCodingWorkspace = () => {
 
             {/* Code Input Area */}
             <div className="relative flex-1 min-h-[340px]">
-              <textarea
-                value={code}
-                onChange={(e) => handleCodeChange(e.target.value)}
-                placeholder="Write or edit your code here..."
-                spellCheck="false"
-                className="w-full h-full min-h-[340px] p-4 rounded-2xl bg-[#070A12] border border-slate-800/80 text-emerald-400 font-mono text-xs focus:outline-none focus:border-cyan-500 leading-relaxed resize-y selection:bg-cyan-500/30"
-              />
+              {repoFiles.find((f) => (f.path || f.filename) === activeFile)?.isBinary ? (
+                <div className="w-full h-full min-h-[340px] p-6 rounded-2xl bg-[#070A12] border border-emerald-500/30 flex flex-col items-center justify-center text-center gap-3">
+                  <FileCode2 className="w-10 h-10 text-emerald-400" />
+                  <p className="text-sm font-bold text-white">{activeFile}</p>
+                  <p className="text-xs text-slate-400 max-w-md font-mono">
+                    {code || 'Binary Excel / Power BI dataset loaded in workspace.'}
+                  </p>
+                  <p className="text-[11px] text-cyan-400 font-mono">
+                    Click &quot;Run Code&quot; to inspect sheets, columns, summary stats, visuals &amp; DAX measures in Terminal.
+                  </p>
+                </div>
+              ) : (
+                <textarea
+                  value={code}
+                  onChange={(e) => handleCodeChange(e.target.value)}
+                  placeholder="Write or edit your code here..."
+                  spellCheck="false"
+                  className="w-full h-full min-h-[340px] p-4 rounded-2xl bg-[#070A12] border border-slate-800/80 text-emerald-400 font-mono text-xs focus:outline-none focus:border-cyan-500 leading-relaxed resize-y selection:bg-cyan-500/30"
+                />
+              )}
             </div>
 
             {/* Action Buttons */}

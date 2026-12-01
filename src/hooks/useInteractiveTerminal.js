@@ -20,6 +20,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         const payload = files.map((f) => ({
           filename: f.path || f.filename,
           content: f.content ?? '',
+          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
         }));
         const res = await employeeCurriculumAPI.getEnvStatus(taskId, payload);
         if (res.success) {
@@ -42,6 +43,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         const payload = files.map((f) => ({
           filename: f.path || f.filename,
           content: f.content ?? '',
+          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
         }));
         const res = await employeeCurriculumAPI.createVenv(taskId, 'venv', payload);
         if (res.success) {
@@ -102,6 +104,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         const mappedFiles = files.map((f) => ({
           filename: f.path || f.filename,
           content: f.content ?? '',
+          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
         }));
 
         const startRes = await employeeCurriculumAPI.startTerminal(taskId, {
