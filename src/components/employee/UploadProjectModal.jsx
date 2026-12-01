@@ -40,6 +40,8 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
     'SQL',
     'Database',
     'Data Analyst',
+    'Software Testing',
+    'Gen AI',
     'Django',
     'Flask',
     'FastAPI',

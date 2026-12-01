@@ -31,6 +31,8 @@ export const AdminAddEmployee = () => {
     'SQL',
     'Database',
     'Data Analyst',
+    'Software Testing',
+    'Gen AI',
     'Django',
     'Flask',
     'FastAPI',

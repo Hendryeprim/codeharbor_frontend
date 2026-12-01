@@ -24,12 +24,20 @@ export const detectLanguageInfo = (filename = '', fallbackSkill = 'python') => {
     '.yaml': { id: 'yaml', label: 'YAML', runPrefix: '', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
   };
 
-  if (ext && map[ext]) return map[ext];
+  if (ext && map[ext]) {
+    if (ext === '.py' && String(fallbackSkill || '').toLowerCase().includes('gen')) {
+      return { ...map['.py'], label: 'Python (Gen AI)', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' };
+    }
+    return map[ext];
+  }
 
   const fb = String(fallbackSkill || 'python').toLowerCase();
   if (fb.includes('java')) return map['.java'];
   if (fb.includes('sql')) return map['.sql'];
   if (fb.includes('js') || fb.includes('node')) return map['.js'];
+  if (fb.includes('gen')) {
+    return { ...map['.py'], label: 'Python (Gen AI)', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' };
+  }
   return map['.py'];
 };
 
