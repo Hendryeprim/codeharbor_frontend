@@ -103,7 +103,7 @@ export const EmployeeAdvancedProjectWorkspace = () => {
                   content: f.content ?? '',
                 }));
                 setFiles(mapped);
-                const preferred = mapped.find((f) => /^(main|app|index)\.(py|java|js|sql)$/i.test(f.filename)) || mapped[0];
+                const preferred = mapped.find((f) => /^(main|app|index)\.(py|java|js|sql|pls|plsql)$/i.test(f.filename)) || mapped[0];
                 setActiveFile(preferred.filename);
               }
             } catch (rErr) {

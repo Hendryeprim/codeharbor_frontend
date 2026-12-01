@@ -15,6 +15,8 @@ export const detectLanguageInfo = (filename = '', fallbackSkill = 'python') => {
     '.tsx': { id: 'typescript', label: 'React TSX', runPrefix: 'node', badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
     '.java': { id: 'java', label: 'Java', runPrefix: 'java', badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
     '.sql': { id: 'sql', label: 'SQL', runPrefix: 'sql', badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+    '.pls': { id: 'plsql', label: 'PL/SQL', runPrefix: 'plsql', badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' },
+    '.plsql': { id: 'plsql', label: 'PL/SQL', runPrefix: 'plsql', badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' },
     '.html': { id: 'html', label: 'HTML', runPrefix: '', badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
     '.css': { id: 'css', label: 'CSS', runPrefix: '', badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
     '.json': { id: 'json', label: 'JSON', runPrefix: '', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
@@ -24,15 +26,20 @@ export const detectLanguageInfo = (filename = '', fallbackSkill = 'python') => {
     '.yaml': { id: 'yaml', label: 'YAML', runPrefix: '', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
   };
 
+  const fb = String(fallbackSkill || 'python').toLowerCase();
+
   if (ext && map[ext]) {
-    if (ext === '.py' && String(fallbackSkill || '').toLowerCase().includes('gen')) {
+    if (ext === '.py' && fb.includes('gen')) {
       return { ...map['.py'], label: 'Python (Gen AI)', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' };
+    }
+    if (ext === '.sql' && (fb.includes('plsql') || fb.includes('pl/sql') || fb.includes('pl-sql'))) {
+      return map['.pls'];
     }
     return map[ext];
   }
 
-  const fb = String(fallbackSkill || 'python').toLowerCase();
   if (fb.includes('java')) return map['.java'];
+  if (fb.includes('plsql') || fb.includes('pl/sql') || fb.includes('pl-sql')) return map['.pls'];
   if (fb.includes('sql')) return map['.sql'];
   if (fb.includes('js') || fb.includes('node')) return map['.js'];
   if (fb.includes('gen')) {
@@ -72,7 +79,7 @@ export const resolveTerminalCommand = (rawInput, files = []) => {
 
   // Strip known runner prefixes: python, python3, node, java, sql, run
   const parts = trimmed.split(/\s+/);
-  const runners = new Set(['python', 'python3', 'py', 'node', 'java', 'javac', 'sql', 'sqlite3', 'run']);
+  const runners = new Set(['python', 'python3', 'py', 'node', 'java', 'javac', 'sql', 'plsql', 'sqlite3', 'run']);
   let candidate = trimmed;
   if (parts.length >= 2 && runners.has(parts[0].toLowerCase())) {
     candidate = parts.slice(1).join(' ').replace(/^["']|["']$/g, '');

@@ -81,7 +81,7 @@ export const EmployeeCodingWorkspace = () => {
       const found = filesList.find((f) => (f.path || f.filename).toLowerCase() === pref.toLowerCase());
       if (found) return found;
     }
-    const codeFile = filesList.find((f) => /\.(py|java|sql|js|ts|jsx|tsx|html|css)$/i.test(f.path || f.filename));
+    const codeFile = filesList.find((f) => /\.(py|java|sql|pls|plsql|js|ts|jsx|tsx|html|css)$/i.test(f.path || f.filename));
     return codeFile || filesList[0];
   };
 
@@ -95,7 +95,12 @@ export const EmployeeCodingWorkspace = () => {
           const loadedTask = res.task;
           setTask(loadedTask);
 
-          const defaultExt = loadedTask.skillSlug === 'sql' ? 'sql' : loadedTask.skillSlug === 'java' ? 'java' : 'py';
+          const defaultExt =
+            loadedTask.skillSlug === 'sql' || loadedTask.skillSlug === 'plsql'
+              ? 'sql'
+              : loadedTask.skillSlug === 'java'
+              ? 'java'
+              : 'py';
           const defaultFilename = `solution.${defaultExt}`;
 
           // 1. If employee already has saved projectFiles in submission, load them
@@ -208,7 +213,16 @@ export const EmployeeCodingWorkspace = () => {
   const handleRunFileTarget = async (targetFilePath = activeFile, commandLabel = '') => {
     const fileObj = repoFiles.find((f) => (f.path || f.filename) === targetFilePath);
     const codeToRun = fileObj ? (fileObj.content ?? '') : code;
-    const entryName = targetFilePath || activeFile || `solution.${task?.skillSlug === 'sql' ? 'sql' : task?.skillSlug === 'java' ? 'java' : 'py'}`;
+    const entryName =
+      targetFilePath ||
+      activeFile ||
+      `solution.${
+        task?.skillSlug === 'sql' || task?.skillSlug === 'plsql'
+          ? 'sql'
+          : task?.skillSlug === 'java'
+          ? 'java'
+          : 'py'
+      }`;
 
     if (fileObj && targetFilePath !== activeFile) {
       setActiveFile(targetFilePath);
@@ -473,7 +487,14 @@ export const EmployeeCodingWorkspace = () => {
               <div className="flex items-center gap-2 min-w-0">
                 <FileCode2 className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span className="text-xs font-mono font-bold text-white truncate">
-                  {activeFile || `solution.${task.skillSlug === 'sql' ? 'sql' : task.skillSlug === 'java' ? 'java' : 'py'}`}
+                  {activeFile ||
+                    `solution.${
+                      task.skillSlug === 'sql' || task.skillSlug === 'plsql'
+                        ? 'sql'
+                        : task.skillSlug === 'java'
+                        ? 'java'
+                        : 'py'
+                    }`}
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border shrink-0 ${

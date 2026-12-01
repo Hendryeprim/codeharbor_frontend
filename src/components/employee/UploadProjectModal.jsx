@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { employeeAPI } from '../../services/api';
+import { PRIMARY_SKILLS_LIST } from '../../constants/skills';
 import {
   UploadCloud,
   X,
@@ -34,23 +35,7 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const primarySkillsList = [
-    'Python',
-    'Java',
-    'SQL',
-    'Database',
-    'Data Analyst',
-    'Software Testing',
-    'Gen AI',
-    'Django',
-    'Flask',
-    'FastAPI',
-    'React',
-    'Node.js',
-    'Full Stack',
-    'Machine Learning',
-    'Other',
-  ];
+  const primarySkillsList = PRIMARY_SKILLS_LIST;
 
   useEffect(() => {
     if (isOpen) {

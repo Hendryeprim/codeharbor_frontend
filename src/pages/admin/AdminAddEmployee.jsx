@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { adminPortalAPI } from '../../services/api';
+import { PRIMARY_SKILLS_LIST } from '../../constants/skills';
 import { UserPlus, ArrowLeft, AlertCircle, CheckCircle2, ShieldCheck, Lock, Code2, Eye, EyeOff } from 'lucide-react';
 
 export const AdminAddEmployee = () => {
@@ -25,23 +26,7 @@ export const AdminAddEmployee = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const primarySkillsList = [
-    'Python',
-    'Java',
-    'SQL',
-    'Database',
-    'Data Analyst',
-    'Software Testing',
-    'Gen AI',
-    'Django',
-    'Flask',
-    'FastAPI',
-    'React',
-    'Node.js',
-    'Full Stack',
-    'Machine Learning',
-    'Other',
-  ];
+  const primarySkillsList = PRIMARY_SKILLS_LIST;
 
   const handleChange = (e) => {
     const { name, value } = e.target;

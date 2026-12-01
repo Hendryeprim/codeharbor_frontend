@@ -37,6 +37,26 @@ export const SKILL_PROJECT_PRESETS = {
       'SQL Aggregations & Query Performance Tuning',
     ],
   },
+  'plsql': {
+    skillName: 'PL/SQL',
+    title: 'Enterprise Oracle & PostgreSQL PL/SQL Stored Procedures Suite',
+    description: 'Design and implement procedural database logic with PL/SQL stored procedures, cursors, triggers, functions, exception handling, and ACID transactions.',
+    projectType: 'Real-Time Project',
+    framework: 'PL/SQL / PL/pgSQL',
+    database: 'Oracle / PostgreSQL',
+    frontend: 'Database Procedure Console',
+    difficulty: 'Medium',
+    priority: 'High',
+    objective: 'Develop modular stored procedures, functions, explicit cursors, triggers, and exception-handled PL/SQL transaction blocks.',
+    technicalRequirements: 'PL/SQL / PostgreSQL 14+, DBMS_OUTPUT logging, parameterized procedures, cursors, triggers, and exception handling.',
+    requirements: [
+      'Anonymous & Named PL/SQL Blocks with Variables & Loops',
+      'Explicit Cursors & Row-by-Row Processing',
+      'Stored Procedures, Functions & Exception Handling',
+      'Audit Triggers & Automated Data Validation',
+      'Transaction Control & Reporting Output',
+    ],
+  },
   'sql': {
     skillName: 'SQL',
     title: 'Enterprise Banking & Relational Database System',
@@ -141,6 +161,7 @@ export const SKILL_PROJECT_PRESETS = {
 
 export const getSkillPreset = (skillStr) => {
   const s = (skillStr || '').toLowerCase();
+  if (s.includes('plsql') || s.includes('pl/sql') || s.includes('pl-sql')) return SKILL_PROJECT_PRESETS['plsql'];
   if (s.includes('data') || s.includes('analyst') || s.includes('analysis')) return SKILL_PROJECT_PRESETS['data-analysis'];
   if (s.includes('sql') || s.includes('database')) return SKILL_PROJECT_PRESETS['sql'];
   if (s.includes('java') || s.includes('spring')) return SKILL_PROJECT_PRESETS['java'];

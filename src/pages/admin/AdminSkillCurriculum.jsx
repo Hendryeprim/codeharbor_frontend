@@ -20,6 +20,7 @@ const DEFAULT_SKILLS = [
   { id: 'python', name: 'Python', slug: 'python' },
   { id: 'java', name: 'Java', slug: 'java' },
   { id: 'sql', name: 'SQL', slug: 'sql' },
+  { id: 'plsql', name: 'PL/SQL', slug: 'plsql' },
   { id: 'data-analysis', name: 'Data Analysis', slug: 'data-analysis' },
   { id: 'software-testing', name: 'Software Testing', slug: 'software-testing' },
   { id: 'gen-ai', name: 'Gen AI', slug: 'gen-ai' },
@@ -243,7 +244,7 @@ export const AdminSkillCurriculum = () => {
             <span>Skill Curriculum & Tasks</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Manage 3-level progressive tasks and GitHub repository mappings for Python, Java, SQL, Data Analysis, Software Testing, and Gen AI.
+            Manage 3-level progressive tasks and GitHub repository mappings for Python, Java, SQL, PL/SQL, Data Analysis, Software Testing, and Gen AI.
           </p>
         </div>
 
@@ -847,7 +848,7 @@ export const AdminSkillCurriculum = () => {
             </div>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              This will permanently remove all pre-seeded sample tasks and employee submissions. All supported skills (Python, Java, SQL, Data Analysis, Software Testing) will remain completely empty with <strong>0 tasks</strong>, ready for you to create your own tasks.
+              This will permanently remove all pre-seeded sample tasks and employee submissions. All supported skills (Python, Java, SQL, PL/SQL, Data Analysis, Software Testing, Gen AI) will remain completely empty with <strong>0 tasks</strong>, ready for you to create your own tasks.
             </p>
 
             <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-300 text-xs">
