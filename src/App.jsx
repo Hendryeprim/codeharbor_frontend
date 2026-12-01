@@ -23,9 +23,8 @@ import { DigitalLicense } from './pages/public/DigitalLicense';
 import { TermsConditions } from './pages/public/TermsConditions';
 import { PrivacyPolicy } from './pages/public/PrivacyPolicy';
 
-// Customer Pages (100% UNCHANGED)
+// Customer Pages
 import { CustomerDashboard } from './pages/customer/CustomerDashboard';
-import { CustomerProjects } from './pages/customer/CustomerProjects';
 import { CustomerOrders } from './pages/customer/CustomerOrders';
 import { CustomerDownloads } from './pages/customer/CustomerDownloads';
 import { CustomerSupport } from './pages/customer/CustomerSupport';
@@ -106,7 +105,7 @@ export default function App() {
           >
             <Route index element={<Navigate to="/customer/dashboard" replace />} />
             <Route path="dashboard" element={<CustomerDashboard />} />
-            <Route path="projects" element={<CustomerProjects />} />
+            <Route path="projects" element={<Navigate to="/customer/dashboard" replace />} />
             <Route path="orders" element={<CustomerOrders />} />
             <Route path="downloads" element={<CustomerDownloads />} />
             <Route path="support" element={<CustomerSupport />} />

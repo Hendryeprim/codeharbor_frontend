@@ -158,24 +158,14 @@ export const Navbar = () => {
                         </Link>
                       </>
                     ) : (
-                      <>
-                        <Link
-                          to="/customer/dashboard"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-slate-200 hover:text-white hover:bg-[#1E173E] transition"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-[#C084FC]" />
-                          <span>Customer Dashboard</span>
-                        </Link>
-                        <Link
-                          to="/customer/projects"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-slate-200 hover:text-white hover:bg-[#1E173E] transition"
-                        >
-                          <FolderCode className="w-4 h-4 text-[#A855F7]" />
-                          <span>My Projects</span>
-                        </Link>
-                      </>
+                      <Link
+                        to="/customer/dashboard"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-slate-200 hover:text-white hover:bg-[#1E173E] transition"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[#C084FC]" />
+                        <span>Customer Dashboard</span>
+                      </Link>
                     )}
 
                     <div className="border-t border-[#322659]/70 mt-1 pt-1">

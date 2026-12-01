@@ -722,13 +722,14 @@ export const ProjectDetails = () => {
         price={product.price}
       />
 
-      {/* Responsive Live Sandbox Preview Modal */}
+      {/* Responsive Live Sandbox Preview Modal (Customer/Public: no terminal) */}
       {product.previewUrl && (
         <LivePreviewModal
           isOpen={livePreviewOpen}
           onClose={() => setLivePreviewOpen(false)}
           previewUrl={product.previewUrl}
           projectTitle={product.title}
+          showTerminal={false}
         />
       )}
     </div>

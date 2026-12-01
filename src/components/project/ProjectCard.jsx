@@ -121,13 +121,14 @@ export const ProjectCard = ({ project }) => {
         </div>
       </div>
 
-      {/* Responsive Live Preview Modal */}
+      {/* Responsive Live Preview Modal (Customer/Public: no terminal) */}
       {project.previewUrl && (
         <LivePreviewModal
           isOpen={previewOpen}
           onClose={() => setPreviewOpen(false)}
           previewUrl={project.previewUrl}
           projectTitle={project.title}
+          showTerminal={false}
         />
       )}
     </div>

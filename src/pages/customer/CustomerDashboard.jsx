@@ -19,7 +19,6 @@ import {
 
 export const CustomerDashboard = () => {
   const { user } = useAuth();
-  const [myProjects, setMyProjects] = useState([]);
   const [downloads, setDownloads] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,12 +27,10 @@ export const CustomerDashboard = () => {
     const fetchCustomerData = async () => {
       try {
         setLoading(true);
-        const [projRes, downRes, pubRes] = await Promise.all([
-          customerAPI.getMyProjects().catch(() => ({ projects: [] })),
+        const [downRes, pubRes] = await Promise.all([
           customerAPI.getMyDownloads().catch(() => ({ downloads: [] })),
           publicAPI.getProducts({ limit: 6 }).catch(() => ({ products: [] })),
         ]);
-        if (projRes.projects) setMyProjects(projRes.projects);
         if (downRes.downloads) setDownloads(downRes.downloads);
         if (pubRes.products) setTemplates(pubRes.products);
       } catch (err) {
@@ -73,17 +70,7 @@ export const CustomerDashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-[#140F28]/90 p-5 rounded-3xl border border-[#322659]/80 shadow-harbor-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#0EA5E9]/15 text-[#0EA5E9] flex items-center justify-center shrink-0 border border-[#0EA5E9]/30">
-            <FolderCode className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Accessible Codebases</p>
-            <p className="text-2xl font-black text-white">{myProjects.length}</p>
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="bg-[#140F28]/90 p-5 rounded-3xl border border-[#322659]/80 shadow-harbor-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#C084FC]/15 text-[#C084FC] flex items-center justify-center shrink-0 border border-[#C084FC]/30">
             <Download className="w-6 h-6" />
@@ -111,17 +98,17 @@ export const CustomerDashboard = () => {
           <div>
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#C084FC]" />
-              <h2 className="text-base font-bold text-white">Project Templates & Software Blueprints</h2>
+              <h2 className="text-base font-bold text-white">Explore Marketplace Blueprints</h2>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               Explore production architectures, test live previews, and inspect specifications.
             </p>
           </div>
           <Link
-            to="/customer/projects"
+            to="/projects"
             className="text-xs font-bold text-[#C084FC] hover:underline flex items-center gap-1 font-mono"
           >
-            <span>View All Templates</span>
+            <span>Browse Marketplace</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
