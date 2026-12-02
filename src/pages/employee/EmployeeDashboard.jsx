@@ -122,21 +122,8 @@ export const EmployeeDashboard = () => {
               Welcome, {profile?.name || 'Developer'}
             </h1>
             <p className="text-xs text-slate-400 max-w-xl">
-              Track project milestones, upload structured project packages, inspect real-time sandbox execution outputs, and review admin testing evaluations.
+              Track project milestones, inspect real-time sandbox execution outputs, and review admin testing evaluations.
             </p>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setTargetUploadId('new');
-                  setUploadModalOpen(true);
-                }}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0EA5E9] to-[#00FFC6] text-[#0A0713] font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-neon-glow flex items-center gap-2 transition"
-              >
-                <UploadCloud className="w-4 h-4" />
-                <span>+ Upload My Project Deliverable</span>
-              </button>
-            </div>
           </div>
 
           {/* Profile Badge Details */}
