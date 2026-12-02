@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { adminCurriculumAPI } from '../../services/api';
 import { DataAnalystStudioPanel } from '../../components/common/DataAnalystStudioPanel';
+import { AdminWorkspaceRunnerModal } from '../../components/admin/AdminWorkspaceRunnerModal';
 import {
   FileCheck2,
   Clock,
@@ -34,6 +35,7 @@ export const AdminTaskSubmissions = () => {
   const [runResult, setRunResult] = useState(null);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [submittingAction, setSubmittingAction] = useState(null);
+  const [workspaceRunnerOpen, setWorkspaceRunnerOpen] = useState(false);
 
   const fetchSubmissions = async () => {
     try {
@@ -357,14 +359,24 @@ export const AdminTaskSubmissions = () => {
                       : "Employee's Submitted Code"}
                   </span>
                 </span>
-                <button
-                  onClick={handleRunCode}
-                  disabled={running}
-                  className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-neon-glow hover:brightness-110 disabled:opacity-50"
-                >
-                  <Play className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
-                  <span>{running ? 'Running...' : selectedSub.githubRepoUrl ? 'Run Submitted GitHub Repo' : 'Run Submitted Code'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWorkspaceRunnerOpen(true)}
+                    className="px-3.5 py-1.5 rounded-xl bg-[#0B1120] border border-[#00FFC6]/50 text-[#00FFC6] font-bold text-xs flex items-center gap-1.5 hover:bg-cyan-950/60 transition"
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    <span>Open Interactive Workspace &amp; Terminal</span>
+                  </button>
+                  <button
+                    onClick={handleRunCode}
+                    disabled={running}
+                    className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-neon-glow hover:brightness-110 disabled:opacity-50"
+                  >
+                    <Play className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
+                    <span>{running ? 'Running...' : selectedSub.githubRepoUrl ? 'Quick Run GitHub Repo' : 'Quick Run Code'}</span>
+                  </button>
+                </div>
               </div>
 
               {selectedSub.githubRepoUrl && (
@@ -490,6 +502,18 @@ export const AdminTaskSubmissions = () => {
           </div>
         </div>
       )}
+
+      {/* Full Interactive Submission Workspace Modal (Identical to Employee Coding Workspace + Terminal) */}
+      <AdminWorkspaceRunnerModal
+        isOpen={Boolean(workspaceRunnerOpen && selectedSub)}
+        onClose={() => setWorkspaceRunnerOpen(false)}
+        title={`${selectedSub?.task?.title || 'Submission'} — ${selectedSub?.employeeProfile?.user?.name || ''}`}
+        githubRepoUrl={selectedSub?.githubRepoUrl || selectedSub?.task?.githubRepoUrl || ''}
+        githubBranch={selectedSub?.task?.githubBranch || 'main'}
+        initialCode={selectedSub?.submittedCode || ''}
+        skillSlug={selectedSub?.task?.skill?.slug || 'python'}
+        submissionId={selectedSub?.id || null}
+      />
     </div>
   );
 };

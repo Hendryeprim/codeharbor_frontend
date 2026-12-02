@@ -359,6 +359,49 @@ export const employeeAPI = {
 };
 
 // ─── SKILL-BASED CURRICULUM & TASK APIs ───────────────────────────────────────
+const streamSseEndpoint = async (endpointPath, { onStdout, onStderr, onPreview, onReport, onExit, signal }) => {
+  const token = getAuthToken();
+  const res = await fetch(`${API_BASE_URL}${endpointPath}`, {
+    method: 'GET',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Accept: 'text/event-stream',
+    },
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    throw new Error('Failed to connect to interactive terminal stream.');
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const chunks = buffer.split('\n\n');
+    buffer = chunks.pop() || '';
+    for (const chunk of chunks) {
+      const lines = chunk.split('\n');
+      let eventType = 'message';
+      let dataLine = '';
+      for (const line of lines) {
+        if (line.startsWith('event:')) eventType = line.slice(6).trim();
+        else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+      }
+      if (!dataLine) continue;
+      try {
+        const parsed = JSON.parse(dataLine);
+        if (eventType === 'stdout') onStdout?.(parsed.text || '');
+        else if (eventType === 'stderr') onStderr?.(parsed.text || '');
+        else if (eventType === 'preview') onPreview?.(parsed);
+        else if (eventType === 'report') onReport?.(parsed.report);
+        else if (eventType === 'exit') onExit?.(parsed);
+      } catch {}
+    }
+  }
+};
+
 export const employeeCurriculumAPI = {
   getMySkills: () => apiRequest('/employee/curriculum/skills'),
   getSkillTasks: (skillSlug, level) =>
@@ -396,48 +439,8 @@ export const employeeCurriculumAPI = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  streamTerminal: async (taskId, sessionId, { onStdout, onStderr, onPreview, onReport, onExit, signal }) => {
-    const token = getAuthToken();
-    const res = await fetch(`${API_BASE_URL}/employee/curriculum/tasks/${taskId}/terminal/${sessionId}/stream`, {
-      method: 'GET',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        Accept: 'text/event-stream',
-      },
-      signal,
-    });
-    if (!res.ok || !res.body) {
-      throw new Error('Failed to connect to interactive terminal stream.');
-    }
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const chunks = buffer.split('\n\n');
-      buffer = chunks.pop() || '';
-      for (const chunk of chunks) {
-        const lines = chunk.split('\n');
-        let eventType = 'message';
-        let dataLine = '';
-        for (const line of lines) {
-          if (line.startsWith('event:')) eventType = line.slice(6).trim();
-          else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
-        }
-        if (!dataLine) continue;
-        try {
-          const parsed = JSON.parse(dataLine);
-          if (eventType === 'stdout') onStdout?.(parsed.text || '');
-          else if (eventType === 'stderr') onStderr?.(parsed.text || '');
-          else if (eventType === 'preview') onPreview?.(parsed);
-          else if (eventType === 'report') onReport?.(parsed.report);
-          else if (eventType === 'exit') onExit?.(parsed);
-        } catch {}
-      }
-    }
-  },
+  streamTerminal: (taskId, sessionId, callbacks) =>
+    streamSseEndpoint(`/employee/curriculum/tasks/${taskId}/terminal/${sessionId}/stream`, callbacks),
   sendTerminalInput: (taskId, sessionId, input) =>
     apiRequest(`/employee/curriculum/tasks/${taskId}/terminal/${sessionId}/input`, {
       method: 'POST',
@@ -522,4 +525,63 @@ export const adminCurriculumAPI = {
     }),
   getProgressMatrix: () => apiRequest('/admin/curriculum/progress-matrix'),
   getStats: () => apiRequest('/admin/curriculum/stats'),
+};
+
+export const adminWorkspaceAPI = {
+  getRepoFiles: (data) =>
+    apiRequest('/admin/curriculum/workspace/repo-files', {
+      method: 'POST',
+      body: JSON.stringify(data || {}),
+    }),
+  downloadWorkspaceZip: async (files = [], zipFilename = 'project.zip') => {
+    const token = getAuthToken();
+    const res = await fetch(`${API_BASE_URL}/admin/curriculum/workspace/download-zip`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ files }),
+    });
+    if (!res.ok) throw new Error('Failed to download ZIP archive.');
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = zipFilename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+  },
+  startTerminal: (workspaceKey, data) =>
+    apiRequest(`/admin/curriculum/workspace/${workspaceKey}/terminal/start`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  streamTerminal: (workspaceKey, sessionId, callbacks) =>
+    streamSseEndpoint(`/admin/curriculum/workspace/${workspaceKey}/terminal/${sessionId}/stream`, callbacks),
+  sendTerminalInput: (workspaceKey, sessionId, input) =>
+    apiRequest(`/admin/curriculum/workspace/${workspaceKey}/terminal/${sessionId}/input`, {
+      method: 'POST',
+      body: JSON.stringify({ input }),
+    }),
+  stopTerminal: (workspaceKey, sessionId) =>
+    apiRequest(`/admin/curriculum/workspace/${workspaceKey}/terminal/${sessionId}/stop`, {
+      method: 'POST',
+    }),
+  stopPreview: (workspaceKey) =>
+    apiRequest(`/admin/curriculum/workspace/${workspaceKey}/preview/stop`, {
+      method: 'POST',
+    }),
+  getEnvStatus: (workspaceKey, projectFiles = []) =>
+    apiRequest(`/admin/curriculum/workspace/${workspaceKey}/env/status`, {
+      method: 'POST',
+      body: JSON.stringify({ projectFiles }),
+    }),
+  createVenv: (workspaceKey, venvName = 'venv', projectFiles = []) =>
+    apiRequest(`/admin/curriculum/workspace/${workspaceKey}/env/create-venv`, {
+      method: 'POST',
+      body: JSON.stringify({ venvName, projectFiles }),
+    }),
 };

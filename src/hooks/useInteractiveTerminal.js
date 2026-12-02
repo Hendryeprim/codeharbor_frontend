@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { employeeCurriculumAPI, getFullPreviewUrl } from '../services/api';
 import { detectLanguageInfo } from '../utils/languageDetect';
 
-export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) => {
+export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClient = employeeCurriculumAPI } = {}) => {
   const [running, setRunning] = useState(false);
   const [terminalSessionId, setTerminalSessionId] = useState(null);
   const [executionResult, setExecutionResult] = useState(null);
@@ -23,7 +23,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
           content: f.content ?? '',
           ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
         }));
-        const res = await employeeCurriculumAPI.getEnvStatus(taskId, payload);
+        const res = await apiClient.getEnvStatus(taskId, payload);
         if (res.success) {
           setEnvStatus(res);
         }
@@ -33,7 +33,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         setEnvLoading(false);
       }
     },
-    [taskId]
+    [taskId, apiClient]
   );
 
   const createVenv = useCallback(
@@ -46,7 +46,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
           content: f.content ?? '',
           ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
         }));
-        const res = await employeeCurriculumAPI.createVenv(taskId, 'venv', payload);
+        const res = await apiClient.createVenv(taskId, 'venv', payload);
         if (res.success) {
           setEnvStatus(res);
           setExecutionResult({
@@ -109,11 +109,12 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
           ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
         }));
 
-        const startRes = await employeeCurriculumAPI.startTerminal(taskId, {
+        const startRes = await apiClient.startTerminal(taskId, {
           code,
           projectFiles: mappedFiles,
           entryFile,
           rawCommand,
+          skillSlug,
         });
 
         if (!startRes.success || !startRes.sessionId) {
@@ -131,7 +132,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
           detectedLanguage: startRes.detectedLanguage || prev?.detectedLanguage,
         }));
 
-        await employeeCurriculumAPI.streamTerminal(taskId, startRes.sessionId, {
+        await apiClient.streamTerminal(taskId, startRes.sessionId, {
           onStdout: (chunk) => {
             setExecutionResult((prev) => ({
               ...(prev || {}),
@@ -192,7 +193,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         setRunning(false);
       }
     },
-    [taskId, refreshEnv, onRequirementsUpdated]
+    [taskId, refreshEnv, onRequirementsUpdated, apiClient]
   );
 
   const sendInput = useCallback(
@@ -203,7 +204,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         stdout: (prev?.stdout || '') + `${inputStr}\n`,
       }));
       try {
-        await employeeCurriculumAPI.sendTerminalInput(taskId, terminalSessionId, inputStr);
+        await apiClient.sendTerminalInput(taskId, terminalSessionId, inputStr);
       } catch (err) {
         setExecutionResult((prev) => ({
           ...(prev || {}),
@@ -211,17 +212,17 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
         }));
       }
     },
-    [taskId, terminalSessionId]
+    [taskId, terminalSessionId, apiClient]
   );
 
   const stopProcess = useCallback(async () => {
     if (!terminalSessionId) return;
     try {
-      await employeeCurriculumAPI.stopTerminal(taskId, terminalSessionId);
+      await apiClient.stopTerminal(taskId, terminalSessionId);
     } catch {}
     setTerminalSessionId(null);
     setRunning(false);
-  }, [taskId, terminalSessionId]);
+  }, [taskId, terminalSessionId, apiClient]);
 
   const clearOutput = useCallback(() => {
     setExecutionResult(null);
@@ -230,10 +231,10 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
 
   const stopPreview = useCallback(async () => {
     try {
-      await employeeCurriculumAPI.stopPreview(taskId);
+      await apiClient.stopPreview(taskId);
     } catch {}
     setLivePreviewUrl('');
-  }, [taskId]);
+  }, [taskId, apiClient]);
 
   return {
     running,
