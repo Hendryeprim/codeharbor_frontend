@@ -11,6 +11,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
   const [creatingVenv, setCreatingVenv] = useState(false);
   const [cwd, setCwd] = useState('');
   const [livePreviewUrl, setLivePreviewUrl] = useState('');
+  const [visualReport, setVisualReport] = useState(null);
 
   const refreshEnv = useCallback(
     async (files = []) => {
@@ -91,6 +92,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
       try {
         setRunning(true);
         setTerminalSessionId(null);
+        setVisualReport(null);
         setExecutionResult({
           stdout: '',
           stderr: '',
@@ -145,6 +147,11 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
           onPreview: (info) => {
             if (info?.previewUrl) {
               setLivePreviewUrl(getFullPreviewUrl(info.previewUrl));
+            }
+          },
+          onReport: (report) => {
+            if (report) {
+              setVisualReport(report);
             }
           },
           onExit: (info) => {
@@ -216,7 +223,10 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
     setRunning(false);
   }, [taskId, terminalSessionId]);
 
-  const clearOutput = useCallback(() => setExecutionResult(null), []);
+  const clearOutput = useCallback(() => {
+    setExecutionResult(null);
+    setVisualReport(null);
+  }, []);
 
   const stopPreview = useCallback(async () => {
     try {
@@ -235,6 +245,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated } = {}) =
     creatingVenv,
     cwd,
     livePreviewUrl,
+    visualReport,
     refreshEnv,
     createVenv,
     runSession,

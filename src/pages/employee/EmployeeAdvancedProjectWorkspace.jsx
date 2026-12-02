@@ -51,6 +51,7 @@ export const EmployeeAdvancedProjectWorkspace = () => {
     creatingVenv,
     cwd,
     livePreviewUrl,
+    visualReport,
     refreshEnv,
     createVenv,
     runSession,
@@ -490,6 +491,7 @@ export const EmployeeAdvancedProjectWorkspace = () => {
             creatingVenv={creatingVenv}
             cwd={cwd}
             livePreviewUrl={livePreviewUrl}
+            visualReport={visualReport}
             onRunFile={(targetPath, cmd) => handleRunProject(targetPath, cmd)}
             onRunCommand={handleRunCommand}
             onSendInput={sendInput}

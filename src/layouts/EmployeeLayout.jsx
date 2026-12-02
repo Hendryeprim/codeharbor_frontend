@@ -31,12 +31,16 @@ export const EmployeeLayout = () => {
       try {
         const res = await employeeAPI.getNotifications();
         if (res.success && res.notifications) {
-          const unread = res.notifications.filter((n) => !n.isRead).length;
+          const unread = typeof res.unreadCount === 'number'
+            ? res.unreadCount
+            : res.notifications.filter((n) => !n.isRead).length;
           setUnreadCount(unread);
         }
       } catch (e) {}
     };
     fetchNotifs();
+    const timer = setInterval(fetchNotifs, 25000);
+    return () => clearInterval(timer);
   }, []);
 
   const handleLogout = async () => {

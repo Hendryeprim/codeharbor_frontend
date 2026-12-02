@@ -244,21 +244,31 @@ export const AdminLayout = () => {
               </div>
             </NavLink>
 
-            {/* 6. System Settings & Profile */}
+            {/* 6. Employee Messaging & System Notifications */}
             <NavLink
-              to="/admin/settings"
+              to="/admin/notifications"
               onClick={() => setSidebarOpen(false)}
               className={navItemClass}
             >
-              <Settings className="w-4 h-4 shrink-0 text-slate-400" />
+              <Bell className="w-4 h-4 shrink-0 text-amber-400" />
               <div className="flex items-center justify-between flex-1">
-                <span>Settings & Profile</span>
+                <span>Messages &amp; Alerts</span>
                 {unreadCount > 0 && (
                   <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-400 text-black">
                     {unreadCount}
                   </span>
                 )}
               </div>
+            </NavLink>
+
+            {/* 7. System Settings & Profile */}
+            <NavLink
+              to="/admin/settings"
+              onClick={() => setSidebarOpen(false)}
+              className={navItemClass}
+            >
+              <Settings className="w-4 h-4 shrink-0 text-slate-400" />
+              <span>Settings &amp; Profile</span>
             </NavLink>
           </nav>
         </div>

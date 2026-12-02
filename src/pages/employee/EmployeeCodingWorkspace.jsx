@@ -53,6 +53,7 @@ export const EmployeeCodingWorkspace = () => {
     creatingVenv,
     cwd,
     livePreviewUrl,
+    visualReport,
     refreshEnv,
     createVenv,
     runSession,
@@ -597,6 +598,7 @@ export const EmployeeCodingWorkspace = () => {
             creatingVenv={creatingVenv}
             cwd={cwd}
             livePreviewUrl={livePreviewUrl}
+            visualReport={visualReport}
             onRunFile={(targetPath, cmd) => handleRunFileTarget(targetPath, cmd)}
             onRunCommand={handleRunCommand}
             onSendInput={sendInput}

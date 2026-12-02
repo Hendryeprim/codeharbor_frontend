@@ -297,6 +297,9 @@ export const adminPortalAPI = {
   rerunExecution: (versionId) => apiRequest(`/admin/project-reviews/${versionId}/run`, { method: 'POST' }),
 
   getNotifications: () => apiRequest('/admin/notifications'),
+  getSentNotifications: () => apiRequest('/admin/notifications/sent'),
+  sendMessageToEmployees: (data) =>
+    apiRequest('/admin/notifications/send', { method: 'POST', body: JSON.stringify(data) }),
   markNotificationRead: (id) =>
     apiRequest(`/admin/notifications/${id}/read`, { method: 'PATCH' }),
   getAuditLogs: () => apiRequest('/admin/audit-logs'),
@@ -339,6 +342,8 @@ export const employeeAPI = {
   getSubmissionExecution: (versionId) => apiRequest(`/employee/submissions/${versionId}/execution`),
   rerunSubmissionExecution: (versionId) => apiRequest(`/employee/submissions/${versionId}/run`, { method: 'POST' }),
   getNotifications: () => apiRequest('/employee/notifications'),
+  markAllNotificationsRead: () =>
+    apiRequest('/employee/notifications/read-all', { method: 'PATCH' }),
   markNotificationRead: (id) =>
     apiRequest(`/employee/notifications/${id}/read`, { method: 'PATCH' }),
 
@@ -388,7 +393,7 @@ export const employeeCurriculumAPI = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  streamTerminal: async (taskId, sessionId, { onStdout, onStderr, onPreview, onExit, signal }) => {
+  streamTerminal: async (taskId, sessionId, { onStdout, onStderr, onPreview, onReport, onExit, signal }) => {
     const token = getAuthToken();
     const res = await fetch(`${API_BASE_URL}/employee/curriculum/tasks/${taskId}/terminal/${sessionId}/stream`, {
       method: 'GET',
@@ -424,6 +429,7 @@ export const employeeCurriculumAPI = {
           if (eventType === 'stdout') onStdout?.(parsed.text || '');
           else if (eventType === 'stderr') onStderr?.(parsed.text || '');
           else if (eventType === 'preview') onPreview?.(parsed);
+          else if (eventType === 'report') onReport?.(parsed.report);
           else if (eventType === 'exit') onExit?.(parsed);
         } catch {}
       }

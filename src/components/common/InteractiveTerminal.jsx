@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { detectLanguageInfo, resolveTerminalCommand } from '../../utils/languageDetect';
 import { getFullPreviewUrl } from '../../services/api';
+import { DataAnalystStudioPanel } from './DataAnalystStudioPanel';
 
 export const InteractiveTerminal = ({
   files = [],
@@ -36,6 +37,7 @@ export const InteractiveTerminal = ({
   creatingVenv = false,
   cwd = '',
   livePreviewUrl = '',
+  visualReport = null,
   onRunFile,
   onRunCommand,
   onSendInput,
@@ -47,7 +49,16 @@ export const InteractiveTerminal = ({
 }) => {
   const [previewKey, setPreviewKey] = useState(0);
   const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [viewMode, setViewMode] = useState('terminal'); // 'terminal' | 'studio'
   const resolvedPreviewUrl = livePreviewUrl ? getFullPreviewUrl(livePreviewUrl) : '';
+
+  useEffect(() => {
+    if (visualReport) {
+      setViewMode('studio');
+    } else if (!visualReport && viewMode === 'studio') {
+      setViewMode('terminal');
+    }
+  }, [visualReport]);
   const [commandInput, setCommandInput] = useState('');
   const [history, setHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -217,6 +228,32 @@ export const InteractiveTerminal = ({
         </div>
 
         <div className="flex items-center gap-2 text-[10px] font-mono">
+          {visualReport && (
+            <div className="inline-flex items-center rounded-lg bg-[#070A12] border border-slate-800 p-0.5 mr-1">
+              <button
+                type="button"
+                onClick={() => setViewMode('studio')}
+                className={`px-2 py-0.5 rounded-md font-bold transition ${
+                  viewMode === 'studio'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Visual Runner
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('terminal')}
+                className={`px-2 py-0.5 rounded-md font-bold transition ${
+                  viewMode === 'terminal'
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Terminal
+              </button>
+            </div>
+          )}
           {running && interactiveActive && onStopProcess && (
             <button
               type="button"
@@ -398,7 +435,10 @@ export const InteractiveTerminal = ({
         </div>
       )}
 
-      {/* Output Area */}
+      {/* Output Area: Switch between Visual Runner Studio & Terminal Console */}
+      {visualReport && viewMode === 'studio' ? (
+        <DataAnalystStudioPanel report={visualReport} />
+      ) : (
       <div ref={outputRef} className="p-4 min-h-[160px] max-h-[280px] overflow-y-auto font-mono text-xs">
         {executionResult ? (
           <div className="space-y-1.5">
@@ -447,6 +487,7 @@ export const InteractiveTerminal = ({
           </p>
         )}
       </div>
+      )}
 
       {/* Interactive Command / Stdin Input */}
       <form

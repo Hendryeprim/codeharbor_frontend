@@ -21,6 +21,7 @@ import {
   ArrowRight,
   Briefcase,
   Trash2,
+  Send,
 } from 'lucide-react';
 
 export const AdminEmployees = () => {
@@ -67,6 +68,12 @@ export const AdminEmployees = () => {
   // Delete Modal State
   const [deleteModalEmp, setDeleteModalEmp] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Direct Message Modal State
+  const [msgModalEmp, setMsgModalEmp] = useState(null);
+  const [msgTitle, setMsgTitle] = useState('');
+  const [msgBody, setMsgBody] = useState('');
+  const [sendingMsg, setSendingMsg] = useState(false);
 
   const primarySkillsList = PRIMARY_SKILLS_LIST;
 
@@ -395,6 +402,20 @@ export const AdminEmployees = () => {
                               className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700"
                             >
                               <Edit className="w-3.5 h-3.5" />
+                            </button>
+
+                            {/* Send Message to Employee Notification */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMsgModalEmp(emp);
+                                setMsgTitle('');
+                                setMsgBody('');
+                              }}
+                              title="Send Message Notification"
+                              className="p-1.5 rounded-lg bg-purple-950/60 text-purple-300 border border-purple-500/30 hover:bg-purple-900/60"
+                            >
+                              <Send className="w-3.5 h-3.5" />
                             </button>
 
                             {/* Assign Project */}
@@ -781,6 +802,101 @@ export const AdminEmployees = () => {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Direct Message Employee Modal */}
+      {msgModalEmp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              try {
+                setSendingMsg(true);
+                const res = await adminPortalAPI.sendMessageToEmployees({
+                  recipientMode: 'SELECTED',
+                  employeeProfileIds: [msgModalEmp.id],
+                  title: msgTitle.trim(),
+                  message: msgBody.trim(),
+                  priorityType: 'ADMIN_MESSAGE',
+                  link: '/employee/notifications',
+                });
+                if (res.success) {
+                  setActionSuccess(`Notification sent to ${msgModalEmp.name} (${msgModalEmp.employeeId}).`);
+                  setMsgModalEmp(null);
+                }
+              } catch (err) {
+                setError(err.message || 'Failed to send notification.');
+              } finally {
+                setSendingMsg(false);
+              }
+            }}
+            className="bg-[#0F172A] border border-purple-500/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-xs"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2.5 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300">
+                  <Send className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-white">Send Notification Message</h3>
+                  <p className="text-[11px] text-slate-400">
+                    To: <span className="text-cyan-300 font-bold">{msgModalEmp.name}</span> ({msgModalEmp.employeeId})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMsgModalEmp(null)}
+                className="text-slate-400 hover:text-white text-lg"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-300 mb-1">Title / Subject *</label>
+              <input
+                type="text"
+                required
+                value={msgTitle}
+                onChange={(e) => setMsgTitle(e.target.value)}
+                placeholder="e.g. Action Required on Task / Project"
+                className="w-full p-2.5 rounded-xl bg-[#0B0F1A] border border-slate-700 text-white focus:outline-none focus:border-purple-400"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-300 mb-1">Message *</label>
+              <textarea
+                rows={4}
+                required
+                value={msgBody}
+                onChange={(e) => setMsgBody(e.target.value)}
+                placeholder="Write your message here — it will appear directly in the employee's Notifications..."
+                className="w-full p-3 rounded-xl bg-[#0B0F1A] border border-slate-700 text-white focus:outline-none focus:border-purple-400"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={sendingMsg}
+                onClick={() => setMsgModalEmp(null)}
+                className="px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={sendingMsg}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0EA5E9] to-[#00FFC6] text-black font-black flex items-center gap-1.5 hover:brightness-110 disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{sendingMsg ? 'Sending...' : 'Send Notification'}</span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
