@@ -33,6 +33,7 @@ export const AdminTaskSubmissions = () => {
   const [running, setRunning] = useState(false);
   const [runResult, setRunResult] = useState(null);
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState(null);
 
   const fetchSubmissions = async () => {
     try {
@@ -103,27 +104,32 @@ export const AdminTaskSubmissions = () => {
   const handleReviewAction = async (action) => {
     if (!selectedSub) return;
     setReviewError('');
-    if (action === 'REJECT' && !adminComment.trim()) {
-      setReviewError('Please provide a correction comment when rejecting a submission.');
-      return;
-    }
+    const finalComment =
+      adminComment.trim() ||
+      (action === 'REJECT'
+        ? 'Changes requested by Administrator — please revise and resubmit.'
+        : 'Approved by Administrator.');
 
     try {
       setSubmittingReview(true);
+      setSubmittingAction(action);
       const res = await adminCurriculumAPI.reviewSubmission(selectedSub.id, {
         action,
-        adminComment: adminComment.trim(),
+        adminComment: finalComment,
       });
 
       if (res.success) {
-        setActionSuccess(res.message);
+        setActionSuccess(res.message || `Submission ${action === 'APPROVE' ? 'approved' : 'rejected'} successfully.`);
         setReviewModalOpen(false);
         fetchSubmissions();
+      } else {
+        setReviewError(res.message || 'Failed to process review.');
       }
     } catch (err) {
       setReviewError(err.message || 'Failed to process review.');
     } finally {
       setSubmittingReview(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -300,9 +306,10 @@ export const AdminTaskSubmissions = () => {
 
       {/* Interactive Review & Run Modal */}
       {reviewModalOpen && selectedSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-4xl bg-[#0F172A] border border-[#334155] rounded-3xl p-6 shadow-2xl my-8 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm overflow-hidden">
+          <div className="w-full max-w-4xl bg-[#0F172A] border border-[#334155] rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+            {/* Pinned Header */}
+            <div className="p-5 pb-4 border-b border-slate-800 flex items-center justify-between shrink-0 bg-[#0F172A]">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase text-purple-400">
                   {selectedSub.task?.skill?.name} • {selectedSub.task?.level}
@@ -317,12 +324,8 @@ export const AdminTaskSubmissions = () => {
               </button>
             </div>
 
-            {reviewError && (
-              <div className="p-3 bg-rose-950/40 border border-rose-600/60 rounded-xl text-rose-300 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                <span>{reviewError}</span>
-              </div>
-            )}
+            {/* Scrollable Body */}
+            <div className="p-5 overflow-y-auto space-y-4 flex-1">
 
             {/* Task Instructions & Expected Output Preview */}
             <div className="p-3.5 rounded-2xl bg-[#070A12] border border-slate-800 text-xs space-y-2">
@@ -437,23 +440,32 @@ export const AdminTaskSubmissions = () => {
               </div>
             </div>
 
-            {/* Admin Comment & Decision Action */}
-            <div className="space-y-3 pt-2">
+            </div>
+
+            {/* Pinned Admin Comment & Decision Footer */}
+            <div className="p-5 pt-3 border-t border-slate-800 space-y-3 shrink-0 bg-[#0F172A]">
+              {reviewError && (
+                <div className="p-3 bg-rose-950/50 border border-rose-600/70 rounded-xl text-rose-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <span>{reviewError}</span>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1.5">
                   <MessageSquare className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Admin Feedback / Comment (Optional on Approval, Required on Rejection)</span>
+                  <span>Admin Feedback / Comment (Optional — default feedback added if left blank)</span>
                 </label>
                 <textarea
                   value={adminComment}
                   onChange={(e) => setAdminComment(e.target.value)}
-                  placeholder="e.g. Good implementation. Correct output. Or: Fix edge case for zero input."
+                  placeholder="e.g. Good implementation. Correct output. Or: Fix edge case and push updated GitHub repo."
                   rows="2"
                   className="w-full p-3 rounded-xl bg-[#070A12] border border-slate-700 text-white text-xs focus:outline-none focus:border-purple-400"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setReviewModalOpen(false)}
@@ -467,7 +479,7 @@ export const AdminTaskSubmissions = () => {
                   disabled={submittingReview}
                   className="px-5 py-2 rounded-xl bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600 hover:text-white text-xs font-bold transition disabled:opacity-50"
                 >
-                  Reject with Feedback
+                  {submittingReview && submittingAction === 'REJECT' ? 'Rejecting...' : 'Reject with Feedback'}
                 </button>
                 <button
                   type="button"
@@ -475,7 +487,7 @@ export const AdminTaskSubmissions = () => {
                   disabled={submittingReview}
                   className="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-xs shadow-lg hover:brightness-110 transition disabled:opacity-50"
                 >
-                  {submittingReview ? 'Processing...' : 'Approve & Unlock Next Level'}
+                  {submittingReview && submittingAction === 'APPROVE' ? 'Approving...' : 'Approve & Unlock Next Level'}
                 </button>
               </div>
             </div>
