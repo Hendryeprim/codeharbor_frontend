@@ -162,15 +162,6 @@ export const EmployeeCodingWorkspace = () => {
             setActiveFile(defaultFilename);
             setCode(starterCode);
           }
-
-          if (loadedTask.mySubmission?.executionOutput) {
-            setExecutionResult({
-              stdout: loadedTask.mySubmission.executionOutput,
-              stderr: '',
-              executionTimeMs: 0,
-              success: true,
-            });
-          }
         }
       } catch (err) {
         setError(err.message || 'Failed to load task details.');

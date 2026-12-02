@@ -342,6 +342,9 @@ export const employeeAPI = {
   getSubmissionExecution: (versionId) => apiRequest(`/employee/submissions/${versionId}/execution`),
   rerunSubmissionExecution: (versionId) => apiRequest(`/employee/submissions/${versionId}/run`, { method: 'POST' }),
   getNotifications: () => apiRequest('/employee/notifications'),
+  getSentNotifications: () => apiRequest('/employee/notifications/sent'),
+  sendMessageToAdmin: (data) =>
+    apiRequest('/employee/notifications/send', { method: 'POST', body: JSON.stringify(data) }),
   markAllNotificationsRead: () =>
     apiRequest('/employee/notifications/read-all', { method: 'PATCH' }),
   markNotificationRead: (id) =>

@@ -45,7 +45,7 @@ export const ProjectDetails = () => {
   const [downloadError, setDownloadError] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [livePreviewOpen, setLivePreviewOpen] = useState(false);
-  const [activeMediaTab, setActiveMediaTab] = useState('preview'); // 'preview' | 'gallery'
+  const [activeMediaTab, setActiveMediaTab] = useState('gallery'); // 'gallery' | 'preview' — show preview only when clicked
   const [inlineDevice, setInlineDevice] = useState('desktop');
   const [inlineIframeKey, setInlineIframeKey] = useState(0);
 
@@ -58,11 +58,7 @@ export const ProjectDetails = () => {
         if (res.success && res.product) {
           setProduct(res.product);
           setSelectedImage(res.product.thumbnail ? getFullImageUrl(res.product.thumbnail) : (res.product.images?.[0]?.imageUrl ? getFullImageUrl(res.product.images[0].imageUrl) : null));
-          if (res.product.previewStatus === 'READY' && res.product.previewUrl) {
-            setActiveMediaTab('preview');
-          } else {
-            setActiveMediaTab('gallery');
-          }
+          setActiveMediaTab('gallery');
         } else {
           setError(res.message || 'Product not found');
         }
@@ -86,7 +82,6 @@ export const ProjectDetails = () => {
           if (res.success && res.product) {
             setProduct(res.product);
             if (res.product.previewStatus === 'READY' && res.product.previewUrl) {
-              setActiveMediaTab('preview');
               clearInterval(pollInterval);
             }
           }

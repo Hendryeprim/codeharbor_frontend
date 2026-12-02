@@ -60,11 +60,7 @@ export const AdminTaskSubmissions = () => {
     setSelectedSub(sub);
     setAdminComment(sub.adminComment || '');
     setReviewError('');
-    setRunResult(
-      sub.executionOutput
-        ? { stdout: sub.executionOutput, stderr: '', executionTimeMs: 0, success: true }
-        : null
-    );
+    setRunResult(null);
     setReviewModalOpen(true);
   };
 

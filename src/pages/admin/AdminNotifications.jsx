@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { adminPortalAPI } from '../../services/api';
 import { PRIMARY_SKILLS_LIST } from '../../constants/skills';
 import {
@@ -13,9 +13,12 @@ import {
   Search,
   MailCheck,
   RefreshCw,
+  Reply,
+  MessageSquare,
 } from 'lucide-react';
 
 export const AdminNotifications = () => {
+  const [searchParams] = useSearchParams();
   const [notifications, setNotifications] = useState([]);
   const [sentMessages, setSentMessages] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -57,6 +60,31 @@ export const AdminNotifications = () => {
   useEffect(() => {
     fetchAll();
   }, []);
+
+  useEffect(() => {
+    const replyTo = searchParams.get('replyTo');
+    if (replyTo) {
+      setRecipientMode('SELECTED');
+      setSelectedEmpIds((prev) => (prev.includes(replyTo) ? prev : [replyTo]));
+    }
+  }, [searchParams]);
+
+  const handleQuickReplyToEmployee = (notif) => {
+    let targetId = '';
+    try {
+      if (notif.link && notif.link.includes('replyTo=')) {
+        const q = notif.link.split('?')[1] || '';
+        targetId = new URLSearchParams(q).get('replyTo') || '';
+      }
+    } catch {}
+    if (targetId) {
+      setRecipientMode('SELECTED');
+      setSelectedEmpIds([targetId]);
+    }
+    const cleanOrigTitle = String(notif.title || '').replace(/^\[From [^\]]+\]\s*/, '');
+    setTitle(cleanOrigTitle.startsWith('Re:') ? cleanOrigTitle : `Re: ${cleanOrigTitle || 'Employee Message'}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const filteredEmployees = useMemo(() => {
     const q = empSearch.trim().toLowerCase();
@@ -438,20 +466,36 @@ export const AdminNotifications = () => {
               }`}
             >
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-white text-sm">{n.title}</span>
+                  {n.type === 'EMPLOYEE_MESSAGE' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/20 text-[#00FFC6] border border-cyan-500/30 text-[10px] font-mono font-bold">
+                      <MessageSquare className="w-3 h-3" />
+                      <span>From Employee</span>
+                    </span>
+                  )}
                   {!n.isRead && (
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                   )}
                 </div>
-                <p className="text-xs text-slate-300">{n.message}</p>
+                <p className="text-xs text-slate-300 whitespace-pre-wrap">{n.message}</p>
                 <p className="text-[10px] text-slate-500 font-mono">
                   {new Date(n.createdAt).toLocaleString()}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {n.link && (
+                {n.type === 'EMPLOYEE_MESSAGE' && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickReplyToEmployee(n)}
+                    className="px-2.5 py-1 rounded-xl bg-cyan-950/70 text-[#00FFC6] border border-cyan-500/30 font-bold text-[11px] hover:brightness-110 flex items-center gap-1"
+                  >
+                    <Reply className="w-3 h-3" />
+                    <span>Reply</span>
+                  </button>
+                )}
+                {n.link && !n.link.startsWith('/admin/notifications') && (
                   <Link
                     to={n.link}
                     className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
