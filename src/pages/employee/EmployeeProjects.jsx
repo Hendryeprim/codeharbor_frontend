@@ -32,6 +32,7 @@ export const EmployeeProjects = () => {
   // Delete Project Confirmation Modal State
   const [deleteConfirmProject, setDeleteConfirmProject] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   // Upload Project Modal State
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
@@ -62,18 +63,23 @@ export const EmployeeProjects = () => {
 
   const handleDeleteProject = async () => {
     if (!deleteConfirmProject) return;
+    const deletedTarget = deleteConfirmProject;
     try {
       setIsDeleting(true);
+      setDeleteError('');
       setError('');
-      const res = await employeeAPI.deleteProject(deleteConfirmProject.id);
+      const res = await employeeAPI.deleteProject(deletedTarget.id);
       if (res.success) {
-        setSuccessMsg(res.message || `Project "${deleteConfirmProject.title}" has been deleted.`);
+        setProjects((prev) => prev.filter((item) => item.id !== deletedTarget.id));
+        setSuccessMsg(res.message || `Project "${deletedTarget.title}" has been deleted.`);
         setDeleteConfirmProject(null);
         await fetchProjects();
         setTimeout(() => setSuccessMsg(''), 4000);
+      } else {
+        setDeleteError(res.message || 'Failed to delete project.');
       }
     } catch (err) {
-      setError(err.message || 'Failed to delete project.');
+      setDeleteError(err.message || 'Failed to delete project.');
     } finally {
       setIsDeleting(false);
     }
@@ -331,7 +337,10 @@ export const EmployeeProjects = () => {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => setDeleteConfirmProject(p)}
+                    onClick={() => {
+                      setDeleteError('');
+                      setDeleteConfirmProject(p);
+                    }}
                     className="p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/60 text-rose-400 hover:text-rose-200 transition flex items-center justify-center"
                     title="Delete Project"
                   >
@@ -377,6 +386,11 @@ export const EmployeeProjects = () => {
             <p className="text-xs text-slate-300">
               Are you sure you want to delete <strong className="text-white font-mono">"{deleteConfirmProject.title}"</strong>? All associated submissions, versions, and live output containers will be deleted.
             </p>
+            {deleteError && (
+              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs">
+                {deleteError}
+              </div>
+            )}
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"

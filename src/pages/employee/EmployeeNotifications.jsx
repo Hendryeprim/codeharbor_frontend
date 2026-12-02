@@ -63,10 +63,10 @@ export const EmployeeNotifications = () => {
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2.5">
             <Bell className="w-6 h-6 text-[#00FFC6]" />
-            <span>Notifications &amp; Admin Messages</span>
+            <span>Admin Messages</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Messages from Admin, project assignments, task feedback, and execution alerts.
+            Only direct messages and announcements sent to you by Admin appear here.
           </p>
         </div>
 
@@ -95,9 +95,8 @@ export const EmployeeNotifications = () => {
       {/* Filter Pills */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { id: 'ALL', label: `All (${notifications.length})` },
+          { id: 'ALL', label: `All Messages (${notifications.length})` },
           { id: 'UNREAD', label: `Unread (${unreadCount})` },
-          { id: 'ADMIN', label: 'Messages from Admin' },
         ].map((tab) => (
           <button
             key={tab.id}
