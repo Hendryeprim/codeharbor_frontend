@@ -713,7 +713,7 @@ export const AdminEmployees = () => {
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <Link
-                            to="/admin/project-reviews"
+                            to="/admin/task-submissions"
                             className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white font-bold text-[11px] hover:brightness-110"
                           >
                             Reviews

@@ -163,9 +163,9 @@ export default function App() {
             <Route path="managed-projects" element={<AdminManagedProjects />} />
             <Route path="managed-projects/create" element={<AdminCreateProject />} />
 
-            {/* Reviews & Executions */}
-            <Route path="project-reviews" element={<AdminProjectReviews />} />
-            <Route path="project-reviews/:submissionId" element={<AdminProjectReviews />} />
+            {/* Legacy Project Review Center redirected cleanly to Task Submissions */}
+            <Route path="project-reviews" element={<Navigate to="/admin/task-submissions" replace />} />
+            <Route path="project-reviews/:submissionId" element={<Navigate to="/admin/task-submissions" replace />} />
             
             {/* Skill Curriculum & Tasks */}
             <Route path="tasks" element={<AdminSkillCurriculum />} />

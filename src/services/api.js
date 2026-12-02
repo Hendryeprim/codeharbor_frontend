@@ -476,6 +476,11 @@ export const adminCurriculumAPI = {
     const q = new URLSearchParams(params).toString();
     return apiRequest(`/admin/curriculum/tasks${q ? `?${q}` : ''}`);
   },
+  testTaskProject: (data, taskId = null) =>
+    apiRequest(taskId ? `/admin/curriculum/tasks/${taskId}/test-run` : '/admin/curriculum/tasks/test-run', {
+      method: 'POST',
+      body: JSON.stringify(data || {}),
+    }),
   createTask: (data) =>
     apiRequest('/admin/curriculum/tasks', {
       method: 'POST',

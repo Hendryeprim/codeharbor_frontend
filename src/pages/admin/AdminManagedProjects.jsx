@@ -236,7 +236,7 @@ export const AdminManagedProjects = () => {
 
                   <div className="flex items-center gap-1.5">
                     <Link
-                      to="/admin/project-reviews"
+                      to="/admin/task-submissions"
                       className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white font-bold text-xs hover:brightness-110 flex items-center gap-1"
                     >
                       <Eye className="w-3.5 h-3.5" />

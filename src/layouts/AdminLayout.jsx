@@ -199,21 +199,6 @@ export const AdminLayout = () => {
               </div>
             </NavLink>
 
-            {/* 3. Employee Submissions & Output Screen Reviews */}
-            <NavLink
-              to="/admin/project-reviews"
-              onClick={() => setSidebarOpen(false)}
-              className={navItemClass}
-            >
-              <FileCheck2 className="w-4 h-4 shrink-0 text-[#00FFC6]" />
-              <div className="flex items-center justify-between flex-1">
-                <span>Employee Submissions</span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-[#00FFC6]/15 text-[#00FFC6] border border-[#00FFC6]/30">
-                  Output
-                </span>
-              </div>
-            </NavLink>
-
             {/* 4. Customer Projects & Upload (All customer project upload work in one place) */}
             <NavLink
               to="/admin/projects"

@@ -90,12 +90,9 @@ export const EmployeeAdvancedProjectWorkspace = () => {
         const res = await employeeCurriculumAPI.getTaskDetails(taskId);
         if (res.success && res.task) {
           setTask(res.task);
-          if (res.task.mySubmission?.projectFiles && Array.isArray(res.task.mySubmission.projectFiles)) {
-            setFiles(res.task.mySubmission.projectFiles);
-            if (res.task.mySubmission.projectFiles.length > 0) {
-              setActiveFile(res.task.mySubmission.projectFiles[0].filename);
-            }
-          } else if (res.task.githubRepoUrl) {
+          setGithubRepoUrl(res.task.mySubmission?.githubRepoUrl || '');
+
+          if (res.task.githubRepoUrl) {
             setLoadingRepo(true);
             setRepoError('');
             try {
@@ -118,13 +115,13 @@ export const EmployeeAdvancedProjectWorkspace = () => {
             } finally {
               setLoadingRepo(false);
             }
+          } else if (res.task.mySubmission?.projectFiles && Array.isArray(res.task.mySubmission.projectFiles)) {
+            setFiles(res.task.mySubmission.projectFiles);
+            if (res.task.mySubmission.projectFiles.length > 0) {
+              setActiveFile(res.task.mySubmission.projectFiles[0].filename);
+            }
           } else if (res.task.initialCode) {
             setFiles([{ filename: 'main.py', content: res.task.initialCode }]);
-          }
-          if (res.task.mySubmission?.githubRepoUrl) {
-            setGithubRepoUrl(res.task.mySubmission.githubRepoUrl);
-          } else if (res.task.githubRepoUrl) {
-            setGithubRepoUrl(res.task.githubRepoUrl);
           }
         }
       } catch (err) {
@@ -222,24 +219,28 @@ export const EmployeeAdvancedProjectWorkspace = () => {
     });
 
   const handleSubmitProject = async () => {
+    const cleanRepo = githubRepoUrl.trim();
+    if (!cleanRepo || !/^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/]+/i.test(cleanRepo)) {
+      setSubmitError('Please enter your completed GitHub repository URL (e.g. https://github.com/username/project).');
+      return;
+    }
+
     try {
       setSubmitting(true);
       setSubmitSuccess('');
       setSubmitError('');
       const res = await employeeCurriculumAPI.submitTask(taskId, {
-        projectFiles: files,
-        githubRepoUrl: githubRepoUrl.trim() || null,
+        githubRepoUrl: cleanRepo,
         executionOutput: executionResult?.stdout || '',
-        submittedCode: currentFileObj?.content || '',
       });
 
       if (res.success) {
-        setSubmitSuccess('Advanced Project submitted successfully! Awaiting Administrator evaluation.');
+        setSubmitSuccess('Completed GitHub link sent to Admin successfully! Awaiting Administrator review.');
         const updated = await employeeCurriculumAPI.getTaskDetails(taskId);
         if (updated.success) setTask(updated.task);
       }
     } catch (err) {
-      setSubmitError(err.message || 'Failed to submit project.');
+      setSubmitError(err.message || 'Failed to send GitHub link.');
     } finally {
       setSubmitting(false);
     }
@@ -349,54 +350,42 @@ export const EmployeeAdvancedProjectWorkspace = () => {
         </div>
       )}
 
-      {/* GitHub Mapping Banner */}
-      <div className="p-4 rounded-2xl bg-[#0F172A] border border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* GitHub Submission Link Banner */}
+      <div className="p-4 rounded-2xl bg-[#0F172A] border border-cyan-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <FolderGit2 className="w-5 h-5 text-cyan-400 shrink-0" />
           <div>
-            <p className="text-xs font-bold text-white">GitHub Repository Mapping (Optional)</p>
+            <p className="text-xs font-bold text-white">Submit Your Completed GitHub Repository Link *</p>
             <p className="text-[11px] text-slate-400">
-              Link your remote GitHub repository for this Advanced project deliverable.
+              Work on the Admin starter project below, push to your GitHub, and paste your GitHub URL to send to Admin.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <input
-            type="text"
+            type="url"
             value={githubRepoUrl}
+            disabled={isApproved}
             onChange={(e) => setGithubRepoUrl(e.target.value)}
-            placeholder="https://github.com/username/project.git"
-            className="px-3.5 py-1.5 rounded-xl bg-[#070A12] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-full sm:w-80"
+            placeholder="https://github.com/your-username/completed-project"
+            className="px-3.5 py-2 rounded-xl bg-[#070A12] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#00FFC6] w-full sm:w-96 disabled:opacity-60"
           />
         </div>
       </div>
 
       {/* Multi-File Project Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: File Explorer */}
+        {/* Left: Admin Starter Project Explorer */}
         <div className="lg:col-span-3 space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <button
-              type="button"
-              onClick={handleAddNewFile}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition"
-              title="Add New File"
-            >
-              <Plus className="w-3.5 h-3.5 text-cyan-400" />
-              <span>New File</span>
-            </button>
-          </div>
-
           <ProjectFolderTree
             files={files}
             activeFile={activeFile}
             onSelectFile={(fname) => setActiveFile(fname)}
-            onDeleteFile={files.length > 1 ? handleDeleteFile : undefined}
             onDownloadZip={handleDownloadFolderZip}
             downloadingZip={downloadingZip}
             loadingRepo={loadingRepo}
             repoError={repoError}
-            title="Project Folder"
+            title="Admin Project Files"
           />
 
           <div className="p-4 rounded-3xl bg-[#0F172A] border border-[#334155]/80 text-[11px] text-slate-400 shadow-harbor-sm">
@@ -464,15 +453,17 @@ export const EmployeeAdvancedProjectWorkspace = () => {
                     : 'bg-gradient-to-r from-[#0EA5E9] to-[#00FFC6] text-black shadow-neon-glow hover:brightness-110 disabled:opacity-50'
                 }`}
               >
-                <UploadCloud className="w-4 h-4" />
+                <FolderGit2 className="w-4 h-4" />
                 <span>
                   {isApproved
                     ? 'Project Approved ✓'
                     : submitting
-                    ? 'Submitting...'
+                    ? 'Sending to Admin...'
                     : isRejected
-                    ? 'Resubmit Project'
-                    : 'Submit Project Deliverable'}
+                    ? 'Resend GitHub Link'
+                    : isPending
+                    ? 'Update GitHub Link'
+                    : 'Send GitHub Link to Admin'}
                 </span>
               </button>
             </div>

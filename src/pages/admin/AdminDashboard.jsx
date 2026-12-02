@@ -426,8 +426,8 @@ export const AdminDashboard = () => {
                 </h2>
                 <p className="text-xs text-slate-400">Deliverable packages uploaded by engineering employees.</p>
               </div>
-              <Link to="/admin/project-reviews" className="text-xs font-bold text-[#00FFC6] hover:underline flex items-center gap-1">
-                <span>View All Reviews</span>
+              <Link to="/admin/task-submissions" className="text-xs font-bold text-[#00FFC6] hover:underline flex items-center gap-1">
+                <span>View Task Submissions</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -492,7 +492,7 @@ export const AdminDashboard = () => {
                               </button>
                             )}
                             <Link
-                              to={`/admin/project-reviews/${sub.id}`}
+                              to="/admin/task-submissions"
                               className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white font-bold text-[11px] hover:brightness-110"
                             >
                               Review

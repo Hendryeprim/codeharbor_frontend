@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { adminCurriculumAPI } from '../../services/api';
+import { DataAnalystStudioPanel } from '../../components/common/DataAnalystStudioPanel';
 import {
   Code2,
   PlusCircle,
@@ -14,6 +15,8 @@ import {
   X,
   ExternalLink,
   Filter,
+  Play,
+  Loader2,
 } from 'lucide-react';
 
 const DEFAULT_SKILLS = [
@@ -61,6 +64,49 @@ export const AdminSkillCurriculum = () => {
   // Clear All Tasks Modal State
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
+
+  // Project Test / Verification Modal State
+  const [testingProject, setTestingProject] = useState(false);
+  const [testModalData, setTestModalData] = useState(null);
+
+  const handleRunAdminProjectTest = async ({ taskObj = null } = {}) => {
+    try {
+      setTestingProject(true);
+      const selectedSkillObj = effectiveSkills.find((s) => s.id === skillId);
+      setTestModalData({
+        title: taskObj ? taskObj.title : title || 'Task Project Test Run',
+        githubRepoUrl: taskObj ? taskObj.githubRepoUrl : githubRepoUrl,
+        loading: true,
+      });
+
+      const res = taskObj?.id
+        ? await adminCurriculumAPI.testTaskProject({}, taskObj.id)
+        : await adminCurriculumAPI.testTaskProject({
+            githubRepoUrl: githubRepoUrl.trim(),
+            githubBranch: githubBranch.trim() || 'main',
+            initialCode,
+            skillSlug: selectedSkillObj?.slug || 'python',
+          });
+
+      setTestModalData({
+        title: taskObj ? taskObj.title : title || 'Task Project Test Run',
+        githubRepoUrl: taskObj ? taskObj.githubRepoUrl : githubRepoUrl,
+        loading: false,
+        ...res,
+      });
+    } catch (err) {
+      setTestModalData({
+        title: taskObj ? taskObj.title : title || 'Task Project Test Run',
+        githubRepoUrl: taskObj ? taskObj.githubRepoUrl : githubRepoUrl,
+        loading: false,
+        executionSuccess: false,
+        stdout: '',
+        stderr: err.message || 'Failed to test project.',
+      });
+    } finally {
+      setTestingProject(false);
+    }
+  };
 
   // New Skill Modal State
   const [skillModalOpen, setSkillModalOpen] = useState(false);
@@ -437,7 +483,15 @@ export const AdminSkillCurriculum = () => {
                         {task.status}
                       </span>
                     </td>
-                    <td className="p-4 text-right space-x-1">
+                    <td className="p-4 text-right space-x-1 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => handleRunAdminProjectTest({ taskObj: task })}
+                        className="p-1.5 rounded-lg bg-cyan-950/60 border border-cyan-500/30 hover:bg-cyan-900/60 text-[#00FFC6]"
+                        title="Test / Verify Project Works"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         onClick={() => openEditModal(task)}
                         className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
@@ -593,13 +647,25 @@ export const AdminSkillCurriculum = () => {
                   </span>
                   <span className="text-[10px] text-slate-500 font-normal">For cloning or project code</span>
                 </label>
-                <input
-                  type="text"
-                  value={githubRepoUrl}
-                  onChange={(e) => setGithubRepoUrl(e.target.value)}
-                  placeholder="https://github.com/organization/repo.git"
-                  className="w-full p-2.5 rounded-xl bg-[#070A12] border border-slate-700 text-white focus:outline-none focus:border-purple-400 font-mono text-xs"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={githubRepoUrl}
+                    onChange={(e) => setGithubRepoUrl(e.target.value)}
+                    placeholder="https://github.com/organization/repo.git"
+                    className="flex-1 p-2.5 rounded-xl bg-[#070A12] border border-slate-700 text-white focus:outline-none focus:border-purple-400 font-mono text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={testingProject || (!githubRepoUrl.trim() && !initialCode.trim())}
+                    onClick={() => handleRunAdminProjectTest()}
+                    className="px-3.5 py-2 rounded-xl bg-cyan-950/80 border border-cyan-500/40 text-[#00FFC6] font-bold text-xs flex items-center gap-1.5 hover:bg-cyan-900/60 transition disabled:opacity-40 shrink-0"
+                    title="Test whether this GitHub repository or starter code runs properly"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Test Run</span>
+                  </button>
+                </div>
               </div>
 
               {/* Difficulty & Status Row */}
@@ -833,6 +899,94 @@ export const AdminSkillCurriculum = () => {
           </div>
         </div>
       )}
+      {/* Admin Project Verification / Test Output Modal */}
+      {testModalData && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
+          <div className="w-full max-w-4xl bg-[#0F172A] border border-cyan-500/40 rounded-3xl p-6 shadow-2xl my-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <h3 className="text-base font-black text-white flex items-center gap-2">
+                  <Terminal className="w-4 h-4 text-[#00FFC6]" />
+                  <span>Project Verification: {testModalData.title}</span>
+                </h3>
+                {testModalData.githubRepoUrl && (
+                  <p className="text-[11px] font-mono text-cyan-400 truncate mt-0.5">{testModalData.githubRepoUrl}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setTestModalData(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {testModalData.loading ? (
+              <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs font-mono text-cyan-300">
+                <Loader2 className="w-8 h-8 animate-spin text-[#00FFC6]" />
+                <span>Cloning &amp; testing project files cleanly in sandbox...</span>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                  <span
+                    className={`px-2.5 py-1 rounded-lg font-bold border ${
+                      testModalData.executionSuccess
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                    }`}
+                  >
+                    {testModalData.executionSuccess ? 'WORKS CLEANLY ✓' : 'EXECUTION FAILED ✕'}
+                  </span>
+                  {testModalData.detectedLanguage && (
+                    <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300">
+                      {testModalData.detectedLanguage}
+                    </span>
+                  )}
+                  {testModalData.entryFile && (
+                    <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">
+                      Entry: {testModalData.entryFile} ({testModalData.filesCount || 0} files)
+                    </span>
+                  )}
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">
+                    {testModalData.executionTimeMs ?? 0}ms
+                  </span>
+                </div>
+
+                {testModalData.visualReport && (
+                  <div className="rounded-2xl overflow-hidden border border-emerald-500/30">
+                    <DataAnalystStudioPanel report={testModalData.visualReport} />
+                  </div>
+                )}
+
+                <div className="rounded-2xl bg-[#070A12] border border-slate-800 p-4 max-h-72 overflow-y-auto font-mono text-xs space-y-2">
+                  {testModalData.stdout && (
+                    <pre className="text-emerald-400 whitespace-pre-wrap">{testModalData.stdout}</pre>
+                  )}
+                  {testModalData.stderr && (
+                    <pre className="text-rose-400 whitespace-pre-wrap">{testModalData.stderr}</pre>
+                  )}
+                  {!testModalData.stdout && !testModalData.stderr && (
+                    <p className="text-slate-500 italic">No terminal output captured.</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end pt-2 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setTestModalData(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Custom In-App Clear All Sample Tasks Confirmation Modal */}
       {clearModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">

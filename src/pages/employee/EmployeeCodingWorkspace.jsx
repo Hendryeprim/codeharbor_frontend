@@ -37,6 +37,7 @@ export const EmployeeCodingWorkspace = () => {
   const [downloadingZip, setDownloadingZip] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [githubRepoUrl, setGithubRepoUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState('');
@@ -111,15 +112,10 @@ export const EmployeeCodingWorkspace = () => {
               : 'py';
           const defaultFilename = `solution.${defaultExt}`;
 
-          // 1. If employee already has saved projectFiles in submission, load them
-          if (Array.isArray(loadedTask.mySubmission?.projectFiles) && loadedTask.mySubmission.projectFiles.length > 0) {
-            const subFiles = loadedTask.mySubmission.projectFiles;
-            setRepoFiles(subFiles);
-            const first = pickPreferredFile(subFiles);
-            setActiveFile(first?.filename || first?.path || defaultFilename);
-            setCode(loadedTask.mySubmission.submittedCode || first?.content || '');
-          } else if (loadedTask.githubRepoUrl) {
-            // 2. Fetch full folder & files from GitHub repository
+          setGithubRepoUrl(loadedTask.mySubmission?.githubRepoUrl || '');
+
+          if (loadedTask.githubRepoUrl) {
+            // 1. Always load Admin-uploaded GitHub repository starter project
             setLoadingRepo(true);
             setRepoError('');
             try {
@@ -133,7 +129,7 @@ export const EmployeeCodingWorkspace = () => {
                 const first = pickPreferredFile(repoRes.files);
                 if (first) {
                   setActiveFile(first.path || first.filename);
-                  setCode(loadedTask.mySubmission?.submittedCode || first.content || '');
+                  setCode(first.content || '');
                 }
               } else {
                 const fallback = [{ path: defaultFilename, filename: defaultFilename, content: loadedTask.initialCode || '' }];
@@ -151,6 +147,12 @@ export const EmployeeCodingWorkspace = () => {
             } finally {
               setLoadingRepo(false);
             }
+          } else if (Array.isArray(loadedTask.mySubmission?.projectFiles) && loadedTask.mySubmission.projectFiles.length > 0) {
+            const subFiles = loadedTask.mySubmission.projectFiles;
+            setRepoFiles(subFiles);
+            const first = pickPreferredFile(subFiles);
+            setActiveFile(first?.filename || first?.path || defaultFilename);
+            setCode(loadedTask.mySubmission.submittedCode || first?.content || '');
           } else {
             // 3. Single starter file
             const starterCode = loadedTask.mySubmission?.submittedCode || loadedTask.initialCode || '';
@@ -273,8 +275,9 @@ export const EmployeeCodingWorkspace = () => {
 
   const handleSubmitTask = async () => {
     setSubmitError('');
-    if (!code || !code.trim()) {
-      setSubmitError('Please write and test your code before submitting.');
+    const cleanRepo = githubRepoUrl.trim();
+    if (!cleanRepo || !/^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/]+/i.test(cleanRepo)) {
+      setSubmitError('Please enter your completed GitHub repository link (e.g. https://github.com/username/project).');
       return;
     }
 
@@ -282,25 +285,18 @@ export const EmployeeCodingWorkspace = () => {
       setSubmitting(true);
       setSubmitSuccess('');
       const res = await employeeCurriculumAPI.submitTask(taskId, {
-        submittedCode: code,
-        projectFiles:
-          repoFiles.length > 0
-            ? repoFiles.map((f) => ({
-                filename: f.path || f.filename,
-                content: f.content ?? '',
-              }))
-            : undefined,
+        githubRepoUrl: cleanRepo,
         executionOutput: executionResult?.stdout || '',
       });
 
       if (res.success) {
-        setSubmitSuccess('Task submitted successfully! Awaiting Administrator review.');
+        setSubmitSuccess('GitHub link sent to Admin successfully! Awaiting Administrator review.');
         // Refresh task status
         const updated = await employeeCurriculumAPI.getTaskDetails(taskId);
         if (updated.success) setTask(updated.task);
       }
     } catch (err) {
-      setSubmitError(err.message || 'Failed to submit task.');
+      setSubmitError(err.message || 'Failed to send GitHub link.');
     } finally {
       setSubmitting(false);
     }
@@ -549,6 +545,27 @@ export const EmployeeCodingWorkspace = () => {
               )}
             </div>
 
+            {/* GitHub Submission Link Box (Employee submits completed work via GitHub URL) */}
+            <div className="p-3.5 rounded-2xl bg-[#070A12] border border-cyan-500/30 space-y-2">
+              <label className="flex items-center justify-between text-[11px] font-bold text-cyan-300">
+                <span className="flex items-center gap-1.5">
+                  <FolderGit2 className="w-3.5 h-3.5" />
+                  <span>Your Completed GitHub Repository Link *</span>
+                </span>
+                <span className="text-[10px] font-normal text-slate-400">
+                  Work on Admin&apos;s project &amp; send your GitHub link to Admin
+                </span>
+              </label>
+              <input
+                type="url"
+                value={githubRepoUrl}
+                disabled={isApproved}
+                onChange={(e) => setGithubRepoUrl(e.target.value)}
+                placeholder="https://github.com/your-username/completed-task-repo"
+                className="w-full px-3.5 py-2 rounded-xl bg-[#0B1120] border border-slate-700 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-[#00FFC6] disabled:opacity-60"
+              />
+            </div>
+
             {/* Action Buttons */}
             <div className="flex items-center justify-between pt-2">
               <button
@@ -569,17 +586,17 @@ export const EmployeeCodingWorkspace = () => {
                     : 'bg-gradient-to-r from-[#0EA5E9] to-[#00FFC6] text-black shadow-neon-glow hover:brightness-110 disabled:opacity-50'
                 }`}
               >
-                <UploadCloud className="w-4 h-4" />
+                <FolderGit2 className="w-4 h-4" />
                 <span>
                   {isApproved
                     ? 'Task Approved ✓'
                     : submitting
-                    ? 'Submitting...'
+                    ? 'Sending to Admin...'
                     : isRejected
-                    ? 'Resubmit Task'
+                    ? 'Resend GitHub Link'
                     : isPending
-                    ? 'Update Submission'
-                    : 'Submit Task'}
+                    ? 'Update GitHub Link'
+                    : 'Send GitHub Link to Admin'}
                 </span>
               </button>
             </div>

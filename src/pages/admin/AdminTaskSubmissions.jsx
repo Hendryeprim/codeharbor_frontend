@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { adminCurriculumAPI } from '../../services/api';
+import { DataAnalystStudioPanel } from '../../components/common/DataAnalystStudioPanel';
 import {
   FileCheck2,
   Clock,
@@ -79,6 +80,10 @@ export const AdminTaskSubmissions = () => {
           stderr: res.stderr,
           executionTimeMs: res.executionTimeMs,
           exitCode: res.exitCode,
+          detectedLanguage: res.detectedLanguage,
+          entryFile: res.entryFile,
+          filesCount: res.filesCount,
+          visualReport: res.visualReport || null,
           success: (res.exitCode ?? 0) === 0,
         });
       }
@@ -342,12 +347,16 @@ export const AdminTaskSubmissions = () => {
               )}
             </div>
 
-            {/* Submitted Code Viewer & Run Button */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+            {/* Submitted GitHub Link / Code Viewer & Run Button */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-mono font-bold text-white flex items-center gap-1.5">
                   <Code2 className="w-4 h-4 text-cyan-400" />
-                  <span>Employee's Submitted Code</span>
+                  <span>
+                    {selectedSub.githubRepoUrl
+                      ? 'Employee Submitted GitHub Project'
+                      : "Employee's Submitted Code"}
+                  </span>
                 </span>
                 <button
                   onClick={handleRunCode}
@@ -355,17 +364,50 @@ export const AdminTaskSubmissions = () => {
                   className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-neon-glow hover:brightness-110 disabled:opacity-50"
                 >
                   <Play className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
-                  <span>{running ? 'Running...' : 'Run Submitted Code'}</span>
+                  <span>{running ? 'Running...' : selectedSub.githubRepoUrl ? 'Run Submitted GitHub Repo' : 'Run Submitted Code'}</span>
                 </button>
               </div>
 
-              <textarea
-                readOnly
-                value={selectedSub.submittedCode || '# No single file code submitted'}
-                rows="8"
-                className="w-full p-4 rounded-2xl bg-[#070A12] border border-slate-800 text-emerald-400 font-mono text-xs focus:outline-none leading-relaxed select-all"
-              />
+              {selectedSub.githubRepoUrl && (
+                <div className="p-3.5 rounded-2xl bg-[#070A12] border border-cyan-500/35 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FolderGit2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <a
+                      href={selectedSub.githubRepoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-mono font-bold text-cyan-300 hover:underline truncate"
+                    >
+                      {selectedSub.githubRepoUrl}
+                    </a>
+                  </div>
+                  <a
+                    href={selectedSub.githubRepoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1 rounded-lg bg-cyan-950 text-[#00FFC6] border border-cyan-500/30 text-[11px] font-bold flex items-center gap-1 shrink-0"
+                  >
+                    <span>Open GitHub</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+
+              {selectedSub.submittedCode && (
+                <textarea
+                  readOnly
+                  value={selectedSub.submittedCode}
+                  rows="6"
+                  className="w-full p-4 rounded-2xl bg-[#070A12] border border-slate-800 text-emerald-400 font-mono text-xs focus:outline-none leading-relaxed select-all"
+                />
+              )}
             </div>
+
+            {runResult?.visualReport && (
+              <div className="rounded-2xl overflow-hidden border border-emerald-500/30">
+                <DataAnalystStudioPanel report={runResult.visualReport} />
+              </div>
+            )}
 
             {/* Live Terminal Output Panel */}
             <div className="rounded-2xl bg-[#070A12] border border-slate-800 overflow-hidden">
