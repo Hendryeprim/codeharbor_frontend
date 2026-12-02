@@ -81,7 +81,9 @@ export const DataAnalystStudioPanel = ({ report }) => {
     setActiveSheetIdx(0);
     setRowSearch('');
     setActivePbiPageIdx(0);
-    setPbiSectionTab('report');
+    const hasPages = (report?.pages?.length || 0) > 0;
+    const hasModel = (report?.tables?.length || 0) > 0;
+    setPbiSectionTab(!hasPages && hasModel ? 'model' : 'report');
   }, [report?.filename, report?.kind]);
 
   if (!report) return null;
@@ -303,6 +305,11 @@ export const DataAnalystStudioPanel = ({ report }) => {
         {/* 2. POWER BI / DAX VIEW */}
         {(report.kind === 'powerbi' || report.kind === 'dax') && (
           <div className="space-y-4">
+            {report.stdout?.trim() && (
+              <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs font-mono text-emerald-300 whitespace-pre-wrap">
+                {report.stdout.trim()}
+              </div>
+            )}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-xl bg-[#0F172A] border border-amber-500/20">
                 <p className="text-[10px] font-mono text-slate-400 uppercase">Report Pages</p>

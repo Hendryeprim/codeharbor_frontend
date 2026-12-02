@@ -88,7 +88,7 @@ export const EmployeeCodingWorkspace = () => {
       if (found) return found;
     }
     const codeFile = filesList.find((f) =>
-      /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|html|css|xlsx|xlsm|xls|csv|pbix|pbit|dax|pq)$/i.test(f.path || f.filename)
+      /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|html|css|xlsx|xlsm|xls|csv|pbix|pbit|pbip|bim|tmdl|dax|pq)$/i.test(f.path || f.filename)
     );
     return codeFile || filesList[0];
   };
