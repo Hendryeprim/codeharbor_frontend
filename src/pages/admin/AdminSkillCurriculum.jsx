@@ -316,13 +316,18 @@ export const AdminSkillCurriculum = () => {
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <button
             onClick={() => setSelectedSkillId('ALL')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
               selectedSkillId === 'ALL'
                 ? 'bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white shadow-purple-glow'
                 : 'bg-slate-800 text-slate-400 hover:text-white'
             }`}
           >
-            All Skills
+            <span>All Skills</span>
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-black/40">
+              {loading && skills.length === 0
+                ? '...'
+                : skills.reduce((sum, s) => sum + (s.totalTasks ?? 0), 0)}
+            </span>
           </button>
           {effectiveSkills.map((s) => (
             <button
@@ -336,7 +341,7 @@ export const AdminSkillCurriculum = () => {
             >
               <span>{s.name}</span>
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-black/40">
-                {s.totalTasks ?? 0}
+                {loading && skills.length === 0 ? '...' : (s.totalTasks ?? 0)}
               </span>
             </button>
           ))}
