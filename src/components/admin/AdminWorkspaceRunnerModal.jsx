@@ -86,6 +86,10 @@ export const AdminWorkspaceRunnerModal = ({
       try {
         setLoadingRepo(true);
         setRepoError('');
+        setRepoFiles([]);
+        setActiveFile('');
+        setCode('');
+        setRepoTitle('Project Folder');
         const res = await adminWorkspaceAPI.getRepoFiles({
           githubRepoUrl: githubRepoUrl?.trim() || undefined,
           githubBranch: githubBranch || 'main',
@@ -145,12 +149,13 @@ export const AdminWorkspaceRunnerModal = ({
   };
 
   const handleRunFileTarget = async (targetFilePath = activeFile, commandLabel = '') => {
-    const fileObj = repoFiles.find((f) => (f.path || f.filename) === targetFilePath);
+    const resolvedTarget = targetFilePath || activeFile || (pickPreferredAdminFile(repoFiles)?.path || pickPreferredAdminFile(repoFiles)?.filename || '');
+    const fileObj = repoFiles.find((f) => (f.path || f.filename) === resolvedTarget);
     const codeToRun = fileObj ? (fileObj.content ?? '') : code;
-    const entryName = targetFilePath || activeFile || 'main.py';
+    const entryName = resolvedTarget || 'main.py';
 
-    if (fileObj && targetFilePath !== activeFile) {
-      setActiveFile(targetFilePath);
+    if (fileObj && resolvedTarget !== activeFile) {
+      setActiveFile(resolvedTarget);
       setCode(codeToRun);
     }
 

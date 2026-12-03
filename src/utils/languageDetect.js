@@ -30,14 +30,23 @@ export const pickPreferredEntryFile = (filesList = []) => {
   const hasContent = (f) => Boolean(f?.isBinary || String(f?.content ?? '').trim().length > 0);
   const isInitPy = (p) => getBase(p) === '__init__.py';
 
-  // 1. Exact root match (non-empty first, then any exact root)
+  // 1. If project has Java files with `public static void main(...)`, prefer that runnable entry
+  const javaMainFile = filesList.find((f) => {
+    const p = getPath(f).toLowerCase();
+    return p.endsWith('.java') && /\bpublic\s+static\s+void\s+main\s*\(/.test(String(f?.content ?? ''));
+  });
+  if (javaMainFile && !filesList.some((f) => getBase(getPath(f)) === 'app.py' || getBase(getPath(f)) === 'main.py')) {
+    return javaMainFile;
+  }
+
+  // 2. Exact root match (non-empty first)
   for (const name of preferredNames) {
     const lower = name.toLowerCase();
     const exactNonEmpty = filesList.find((f) => getPath(f).toLowerCase() === lower && hasContent(f));
     if (exactNonEmpty) return exactNonEmpty;
   }
 
-  // 2. Nested basename match (prefer non-empty & shallower depth)
+  // 3. Nested basename match (prefer non-empty & shallower depth)
   for (const name of preferredNames) {
     const lower = name.toLowerCase();
     const nestedMatches = filesList
