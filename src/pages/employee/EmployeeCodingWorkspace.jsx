@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { employeeCurriculumAPI } from '../../services/api';
 import { ProjectFolderTree } from '../../components/common/ProjectFolderTree';
 import { InteractiveTerminal } from '../../components/common/InteractiveTerminal';
-import { detectLanguageInfo } from '../../utils/languageDetect';
+import { detectLanguageInfo, pickPreferredEntryFile } from '../../utils/languageDetect';
 import { useInteractiveTerminal } from '../../hooks/useInteractiveTerminal';
 import {
   Code2,
@@ -78,21 +78,7 @@ export const EmployeeCodingWorkspace = () => {
     },
   });
 
-  const pickPreferredFile = (filesList) => {
-    if (!filesList || filesList.length === 0) return null;
-    const preferredNames = [
-      'main.py', 'app.py', 'analysis.py', 'eda.py', 'dashboard.py', 'index.py', 'solution.py',
-      'main.ipynb', 'analysis.ipynb', 'Main.java', 'main.sql', 'queries.sql', 'query.sql',
-    ];
-    for (const pref of preferredNames) {
-      const found = filesList.find((f) => (f.path || f.filename).toLowerCase() === pref.toLowerCase());
-      if (found) return found;
-    }
-    const codeFile = filesList.find((f) =>
-      /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|html|css|xlsx|xlsm|xls|csv|pbix|pbit|pbip|bim|tmdl|dax|pq)$/i.test(f.path || f.filename)
-    );
-    return codeFile || filesList[0];
-  };
+  const pickPreferredFile = pickPreferredEntryFile;
 
   useEffect(() => {
     const fetchTask = async () => {

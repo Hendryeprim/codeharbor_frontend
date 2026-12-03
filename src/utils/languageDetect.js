@@ -1,4 +1,68 @@
 /**
+ * Pick the best runnable entry file from a project's file list.
+ * Supports nested folders (e.g. backend/app/main.py, frontend/app.py) and skips empty/__init__.py files.
+ */
+export const pickPreferredEntryFile = (filesList = []) => {
+  if (!Array.isArray(filesList) || filesList.length === 0) return null;
+
+  const preferredNames = [
+    'app.py',
+    'streamlit_app.py',
+    'main.py',
+    'run.py',
+    'server.py',
+    'generate_pbip.py',
+    'analysis.py',
+    'eda.py',
+    'dashboard.py',
+    'index.py',
+    'solution.py',
+    'main.ipynb',
+    'analysis.ipynb',
+    'Main.java',
+    'main.sql',
+    'queries.sql',
+    'query.sql',
+  ];
+
+  const getPath = (f) => String(f?.path || f?.filename || '').replace(/\\/g, '/').trim();
+  const getBase = (p) => (p.includes('/') ? p.slice(p.lastIndexOf('/') + 1) : p).toLowerCase();
+  const hasContent = (f) => Boolean(f?.isBinary || String(f?.content ?? '').trim().length > 0);
+  const isInitPy = (p) => getBase(p) === '__init__.py';
+
+  // 1. Exact root match (non-empty first, then any exact root)
+  for (const name of preferredNames) {
+    const lower = name.toLowerCase();
+    const exactNonEmpty = filesList.find((f) => getPath(f).toLowerCase() === lower && hasContent(f));
+    if (exactNonEmpty) return exactNonEmpty;
+  }
+
+  // 2. Nested basename match (prefer non-empty & shallower depth)
+  for (const name of preferredNames) {
+    const lower = name.toLowerCase();
+    const nestedMatches = filesList
+      .filter((f) => getBase(getPath(f)) === lower && hasContent(f))
+      .sort((a, b) => getPath(a).split('/').length - getPath(b).split('/').length);
+    if (nestedMatches.length > 0) return nestedMatches[0];
+  }
+
+  // 3. First non-empty runnable code/data file excluding __init__.py
+  const runnableExt = /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|xlsx|xlsm|xls|csv|pbix|pbit|pbip|bim|tmdl|dax|pq)$/i;
+  const nonEmptyRunnable = filesList.find((f) => {
+    const p = getPath(f);
+    return runnableExt.test(p) && !isInitPy(p) && hasContent(f);
+  });
+  if (nonEmptyRunnable) return nonEmptyRunnable;
+
+  // 4. Fallback to any runnable file excluding __init__.py
+  const anyRunnable = filesList.find((f) => {
+    const p = getPath(f);
+    return runnableExt.test(p) && !isInitPy(p);
+  });
+  return anyRunnable || filesList[0];
+};
+
+/**
  * Automatically detect programming language metadata from a filename or fallback skill.
  */
 export const detectLanguageInfo = (filename = '', fallbackSkill = 'python') => {
@@ -15,10 +79,6 @@ export const detectLanguageInfo = (filename = '', fallbackSkill = 'python') => {
     '.csv': { id: 'csv', label: 'CSV Dataset', runPrefix: 'csv', badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
     '.pbix': { id: 'powerbi', label: 'Power BI', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.pbit': { id: 'powerbi', label: 'Power BI Template', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-    '.pbip': { id: 'powerbi', label: 'Power BI Project', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-    '.bim': { id: 'powerbi', label: 'Power BI Model', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-    '.tmdl': { id: 'powerbi', label: 'Power BI TMDL', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-    '.pbir': { id: 'powerbi', label: 'Power BI Report', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.dax': { id: 'dax', label: 'Power BI DAX', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.pq': { id: 'dax', label: 'Power Query (M)', runPrefix: 'powerbi', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
     '.js': { id: 'javascript', label: 'JavaScript', runPrefix: 'node', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },

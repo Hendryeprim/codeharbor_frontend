@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { adminWorkspaceAPI } from '../../services/api';
 import { ProjectFolderTree } from '../common/ProjectFolderTree';
 import { InteractiveTerminal } from '../common/InteractiveTerminal';
-import { detectLanguageInfo } from '../../utils/languageDetect';
+import { detectLanguageInfo, pickPreferredEntryFile } from '../../utils/languageDetect';
 import { useInteractiveTerminal } from '../../hooks/useInteractiveTerminal';
 import {
   Play,
@@ -14,33 +14,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 
-const pickPreferredAdminFile = (filesList = []) => {
-  if (!filesList || filesList.length === 0) return null;
-  const preferred = [
-    'main.py',
-    'app.py',
-    'generate_pbip.py',
-    'analysis.py',
-    'eda.py',
-    'index.py',
-    'solution.py',
-    'main.ipynb',
-    'Main.java',
-    'main.sql',
-    'queries.sql',
-  ];
-  for (const name of preferred) {
-    const match = filesList.find((f) => (f.path || f.filename || '').toLowerCase() === name.toLowerCase());
-    if (match) return match;
-  }
-  return (
-    filesList.find((f) =>
-      /\.(py|ipynb|java|sql|pls|plsql|js|xlsx|xlsm|xls|csv|pbix|pbit|pbip|bim|tmdl|dax|pq)$/i.test(
-        f.path || f.filename || ''
-      )
-    ) || filesList[0]
-  );
-};
+const pickPreferredAdminFile = pickPreferredEntryFile;
 
 export const AdminWorkspaceRunnerModal = ({
   isOpen,

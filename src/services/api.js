@@ -371,29 +371,39 @@ const streamSseEndpoint = async (endpointPath, { onStdout, onStderr, onPreview, 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const chunks = buffer.split('\n\n');
-    buffer = chunks.pop() || '';
-    for (const chunk of chunks) {
-      const lines = chunk.split('\n');
-      let eventType = 'message';
-      let dataLine = '';
-      for (const line of lines) {
-        if (line.startsWith('event:')) eventType = line.slice(6).trim();
-        else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+  let receivedExit = false;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const chunks = buffer.split('\n\n');
+      buffer = chunks.pop() || '';
+      for (const chunk of chunks) {
+        const lines = chunk.split('\n');
+        let eventType = 'message';
+        let dataLine = '';
+        for (const line of lines) {
+          if (line.startsWith('event:')) eventType = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+        }
+        if (!dataLine) continue;
+        try {
+          const parsed = JSON.parse(dataLine);
+          if (eventType === 'stdout') onStdout?.(parsed.text || '');
+          else if (eventType === 'stderr') onStderr?.(parsed.text || '');
+          else if (eventType === 'preview') onPreview?.(parsed);
+          else if (eventType === 'report') onReport?.(parsed.report);
+          else if (eventType === 'exit') {
+            receivedExit = true;
+            onExit?.(parsed);
+          }
+        } catch {}
       }
-      if (!dataLine) continue;
-      try {
-        const parsed = JSON.parse(dataLine);
-        if (eventType === 'stdout') onStdout?.(parsed.text || '');
-        else if (eventType === 'stderr') onStderr?.(parsed.text || '');
-        else if (eventType === 'preview') onPreview?.(parsed);
-        else if (eventType === 'report') onReport?.(parsed.report);
-        else if (eventType === 'exit') onExit?.(parsed);
-      } catch {}
+    }
+  } catch (err) {
+    if (!receivedExit && err?.name !== 'AbortError') {
+      throw new Error('Terminal stream interrupted. Please retry your command.');
     }
   }
 };
