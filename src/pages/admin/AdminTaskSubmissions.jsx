@@ -368,14 +368,6 @@ export const AdminTaskSubmissions = () => {
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Open Interactive Workspace &amp; Terminal</span>
                   </button>
-                  <button
-                    onClick={handleRunCode}
-                    disabled={running}
-                    className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-neon-glow hover:brightness-110 disabled:opacity-50"
-                  >
-                    <Play className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
-                    <span>{running ? 'Running...' : selectedSub.githubRepoUrl ? 'Quick Run GitHub Repo' : 'Quick Run Code'}</span>
-                  </button>
                 </div>
               </div>
 
