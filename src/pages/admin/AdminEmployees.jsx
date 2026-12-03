@@ -58,10 +58,19 @@ export const AdminEmployees = () => {
 
   // Edit Modal State
   const [editingEmp, setEditingEmp] = useState(null);
-  const [editDepartment, setEditDepartment] = useState('');
-  const [editDesignation, setEditDesignation] = useState('');
-  const [editPrimarySkill, setEditPrimarySkill] = useState('');
-  const [editPassword, setEditPassword] = useState('');
+  const [editForm, setEditForm] = useState({
+    employeeId: '',
+    name: '',
+    email: '',
+    phone: '',
+    department: '',
+    designation: '',
+    primarySkill: 'Python',
+    joiningDate: '',
+    status: 'ACTIVE',
+    password: '',
+  });
+  const [editError, setEditError] = useState('');
   const [showEditPassword, setShowEditPassword] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -148,28 +157,53 @@ export const AdminEmployees = () => {
 
   const openEditModal = (emp) => {
     setEditingEmp(emp);
-    setEditDepartment(emp.department);
-    setEditDesignation(emp.designation);
-    setEditPrimarySkill(emp.primarySkill);
+    setEditError('');
+    setShowEditPassword(false);
+    setEditForm({
+      employeeId: emp.employeeId || '',
+      name: emp.name || '',
+      email: emp.email || '',
+      phone: emp.phone || '',
+      department: emp.department || '',
+      designation: emp.designation || '',
+      primarySkill: emp.primarySkill || primarySkillsList[0],
+      joiningDate: emp.joiningDate ? new Date(emp.joiningDate).toISOString().split('T')[0] : '',
+      status: emp.status || 'ACTIVE',
+      password: '',
+    });
   };
 
   const handleSaveEdit = async (e) => {
     e.preventDefault();
     if (!editingEmp) return;
+    setEditError('');
+
+    const payload = {
+      employeeId: editForm.employeeId.trim(),
+      name: editForm.name.trim(),
+      email: editForm.email.trim(),
+      phone: editForm.phone.trim(),
+      department: editForm.department.trim(),
+      designation: editForm.designation.trim(),
+      primarySkill: editForm.primarySkill,
+      joiningDate: editForm.joiningDate || undefined,
+      status: editForm.status,
+    };
+
+    if (editForm.password.trim()) {
+      payload.password = editForm.password.trim();
+    }
+
     try {
       setSavingEdit(true);
-      const res = await adminPortalAPI.updateEmployee(editingEmp.id, {
-        department: editDepartment,
-        designation: editDesignation,
-        primarySkill: editPrimarySkill,
-      });
+      const res = await adminPortalAPI.updateEmployee(editingEmp.id, payload);
       if (res.success) {
-        setActionSuccess('Employee updated successfully!');
+        setActionSuccess(`Employee ${payload.name} (${payload.employeeId}) updated successfully!`);
         setEditingEmp(null);
         fetchEmployees();
       }
     } catch (err) {
-      alert(err.message || 'Failed to update employee.');
+      setEditError(err.message || 'Failed to update employee.');
     } finally {
       setSavingEdit(false);
     }
@@ -729,56 +763,165 @@ export const AdminEmployees = () => {
         </div>
       )}
 
-      {/* Quick Edit Employee Modal */}
+      {/* Full Edit Employee Modal */}
       {editingEmp && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#140F28] border border-[#322659] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-harbor-lg">
+          <div className="bg-[#140F28] border border-[#322659] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-harbor-lg">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black text-white">Edit Employee Information</h3>
-                <p className="text-[11px] text-slate-400">{editingEmp.name} ({editingEmp.employeeId})</p>
+                <p className="text-[11px] text-slate-400">
+                  {editingEmp.name} ({editingEmp.employeeId})
+                </p>
               </div>
-              <button onClick={() => setEditingEmp(null)} className="text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setEditingEmp(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#322659]/50 transition"
+              >
                 &times;
               </button>
             </div>
 
+            {editError && (
+              <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800 text-xs text-rose-300 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                <span>{editError}</span>
+              </div>
+            )}
+
             <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Department</label>
-                <input
-                  type="text"
-                  required
-                  value={editDepartment}
-                  onChange={(e) => setEditDepartment(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Employee ID *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.employeeId}
+                    onChange={(e) => setEditForm({ ...editForm, employeeId: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.name}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Designation</label>
-                <input
-                  type="text"
-                  required
-                  value={editDesignation}
-                  onChange={(e) => setEditDesignation(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Email Address *</label>
+                  <input
+                    type="email"
+                    required
+                    value={editForm.email}
+                    onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. +91 9876543210"
+                    value={editForm.phone}
+                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Department *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.department}
+                    onChange={(e) => setEditForm({ ...editForm, department: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Designation *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.designation}
+                    onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">
+                    Primary Skill *
+                  </label>
+                  <select
+                    value={editForm.primarySkill}
+                    onChange={(e) => setEditForm({ ...editForm, primarySkill: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  >
+                    {primarySkillsList.map((skill) => (
+                      <option key={skill} value={skill}>{skill}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Joining Date</label>
+                  <input
+                    type="date"
+                    value={editForm.joiningDate}
+                    onChange={(e) => setEditForm({ ...editForm, joiningDate: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Account Status</label>
+                  <select
+                    value={editForm.status}
+                    onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  >
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="DISABLED">DISABLED</option>
+                  </select>
+                </div>
               </div>
 
               <div>
                 <label className="block font-bold text-slate-300 mb-1">
-                  Primary Skill (Admin-Controlled)
+                  New Password (Optional — leave blank to keep unchanged)
                 </label>
-                <select
-                  value={editPrimarySkill}
-                  onChange={(e) => setEditPrimarySkill(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
-                >
-                  {primarySkillsList.map((skill) => (
-                    <option key={skill} value={skill}>{skill}</option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <input
+                    type={showEditPassword ? 'text' : 'password'}
+                    placeholder="Enter new password (min 6 chars) to reset"
+                    value={editForm.password}
+                    onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
+                    className="w-full p-2.5 pr-10 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowEditPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  >
+                    {showEditPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
                 <p className="text-[10px] text-slate-500 mt-1 italic">
                   Note: Employee cannot change their primary skill; only Admin can assign it.
                 </p>
@@ -795,7 +938,7 @@ export const AdminEmployees = () => {
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold hover:brightness-110 shadow-neon-glow"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold hover:brightness-110 shadow-neon-glow disabled:opacity-50"
                 >
                   {savingEdit ? 'Saving Changes...' : 'Save Changes'}
                 </button>
