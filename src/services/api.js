@@ -119,14 +119,6 @@ export const publicAPI = {
   getSettings: () => apiRequest('/settings'),
 };
 
-export const aiAPI = {
-  matchProject: (data) =>
-    apiRequest('/ai/match-project', { method: 'POST', body: JSON.stringify(data) }),
-  analyzeArchitecture: (slug) => apiRequest(`/ai/analyze-project/${slug}`),
-  generateBlueprint: (data) =>
-    apiRequest('/ai/generate-blueprint', { method: 'POST', body: JSON.stringify(data) }),
-};
-
 export const customerAPI = {
   getProfile: () => apiRequest('/customer/profile'),
   updateProfile: (data) =>

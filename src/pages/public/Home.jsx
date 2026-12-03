@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { publicAPI } from '../../services/api';
 import { ProjectCard } from '../../components/project/ProjectCard';
-import { AIBlueprintModal } from '../../components/ai/AIBlueprintModal';
 import {
   Search,
   ArrowRight,
@@ -14,7 +13,6 @@ import {
   Zap,
   Loader2,
   Clock,
-  Bot,
   Lock,
 } from 'lucide-react';
 
@@ -27,7 +25,6 @@ export const Home = () => {
   const [categories, setCategories] = useState(homeDataCache?.categories || []);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(!homeDataCache);
-  const [blueprintModalOpen, setBlueprintModalOpen] = useState(false);
   const [selectedStackFilter, setSelectedStackFilter] = useState('ALL');
   const navigate = useNavigate();
 
@@ -162,13 +159,13 @@ export const Home = () => {
               <ArrowRight className="w-4 h-4" />
             </Link>
 
-            <button
-              onClick={() => setBlueprintModalOpen(true)}
-              className="px-6 py-3 rounded-xl bg-[#140F28] hover:bg-[#1C1636] text-white font-bold text-xs uppercase tracking-wider border border-[#322659] hover:border-[#C084FC] transition flex items-center gap-2 cursor-pointer"
+            <Link
+              to="/categories"
+              className="px-6 py-3 rounded-xl bg-[#140F28] hover:bg-[#1C1636] text-white font-bold text-xs uppercase tracking-wider border border-[#322659] hover:border-[#C084FC] transition flex items-center gap-2"
             >
-              <Zap className="w-4 h-4 text-[#C084FC]" />
-              <span>AI Project Finder</span>
-            </button>
+              <Layers className="w-4 h-4 text-[#C084FC]" />
+              <span>Explore Categories</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -241,18 +238,18 @@ export const Home = () => {
           <div className="md:col-span-2 p-7 rounded-2xl bg-[#140F28] border border-[#322659]/80 hover:border-[#C084FC]/50 transition duration-200 shadow-md flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-[#C084FC]/15 text-[#C084FC] border border-[#C084FC]/30 flex items-center justify-center mb-5">
-                <Bot className="w-5 h-5" />
+                <Search className="w-5 h-5" />
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
-                Smart AI Project Finder
+                Smart Search & Tech Filtering
               </h3>
               <p className="text-xs text-[#C0C7D1]/80 leading-relaxed mb-5">
-                Describe what you need in plain language, and our AI assistant instantly matches you with the right template or full-stack project.
+                Filter projects by category, tech stack, or pricing to quickly find the right software template or full-stack application for your needs.
               </p>
             </div>
             <div className="p-3 rounded-xl bg-[#0A0713] border border-[#322659]/60 flex items-center justify-between text-xs text-[#C084FC]">
-              <span>Instant Requirement Matching</span>
-              <span className="font-bold">AI Assistant</span>
+              <span>Instant Category & Stack Filtering</span>
+              <span className="font-bold">Project Catalog</span>
             </div>
           </div>
 
@@ -390,12 +387,6 @@ export const Home = () => {
           </div>
         </div>
       </section>
-
-      {/* AI Blueprint Generator Modal */}
-      <AIBlueprintModal
-        isOpen={blueprintModalOpen}
-        onClose={() => setBlueprintModalOpen(false)}
-      />
     </div>
   );
 };

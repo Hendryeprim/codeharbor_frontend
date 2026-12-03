@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Ship, Code2, ShieldCheck, Cpu, ArrowRight, Sparkles, Terminal, Bot } from 'lucide-react';
+import { Compass, Ship, Code2, ShieldCheck, Cpu, ArrowRight, Sparkles, Terminal, Zap } from 'lucide-react';
 
 export const AboutUs = () => {
   return (
@@ -15,7 +15,7 @@ export const AboutUs = () => {
           Your Projects. <span className="text-gradient-cyan">Your Possibilities.</span>
         </h1>
         <p className="text-xs sm:text-base text-[#C0C7D1] leading-relaxed font-normal">
-          CoderHarbor was built for modern engineers: software architectures should be accessible, transparent, and built on rock-solid foundations. We provide a centralized harbor where creators showcase battle-tested codebases and developers find the launchpad for their next breakthrough with integrated AI assistance.
+          CoderHarbor was built for modern engineers: software architectures should be accessible, transparent, and built on rock-solid foundations. We provide a centralized harbor where creators showcase battle-tested codebases and developers find the launchpad for their next project.
         </p>
       </section>
 
@@ -51,7 +51,7 @@ export const AboutUs = () => {
               </p>
               <h4 className="text-base font-bold text-white mt-1">CoderHarbor Platform</h4>
               <p className="text-[11px] text-slate-400 mt-2">
-                Centralized Digital Project Repository & AI Developer Ecosystem
+                Centralized Digital Project Repository & Developer Ecosystem
               </p>
             </div>
           </div>
@@ -92,11 +92,11 @@ export const AboutUs = () => {
 
           <div className="bg-[#140F28]/90 p-7 rounded-3xl border border-[#322659]/80 shadow-harbor-sm">
             <div className="w-10 h-10 rounded-xl bg-[#A855F7]/15 text-[#A855F7] flex items-center justify-center mb-4">
-              <Bot className="w-5 h-5" />
+              <Zap className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-white mb-2">AI-Powered Copilot</h3>
+            <h3 className="text-base font-bold text-white mb-2">Interactive Live Previews</h3>
             <p className="text-xs text-[#C0C7D1] leading-relaxed">
-              Intelligent architecture diagnostics and semantic requirement matching helping engineers deploy faster.
+              Test working project previews, inspect file hierarchies, and review technical specifications before downloading.
             </p>
           </div>
         </div>

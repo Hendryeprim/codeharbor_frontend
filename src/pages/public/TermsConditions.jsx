@@ -26,7 +26,7 @@ export const TermsConditions = () => {
         </div>
 
         <div>
-          <h2 className="text-sm font-bold text-white mb-2">3. User Accounts & AI Tools</h2>
+          <h2 className="text-sm font-bold text-white mb-2">3. User Accounts & Platform Access</h2>
           <p>
             You are responsible for maintaining the confidentiality of your credentials. CoderHarbor reserves the right to restrict or terminate accounts that breach platform rules or attempt unauthorized file access.
           </p>

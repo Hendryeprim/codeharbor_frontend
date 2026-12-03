@@ -71,7 +71,7 @@ export const Login = () => {
             Welcome Back to CoderHarbor
           </h2>
           <p className="text-xs text-[#C0C7D1] mt-1">
-            Access your authorized codebases, AI blueprints, and workspace.
+            Access your authorized codebases, downloads, and workspace.
           </p>
         </div>
 

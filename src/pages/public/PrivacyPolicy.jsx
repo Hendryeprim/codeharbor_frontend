@@ -14,7 +14,7 @@ export const PrivacyPolicy = () => {
         <div>
           <h2 className="text-sm font-bold text-white mb-2">1. Information We Collect</h2>
           <p>
-            We collect information you provide directly to us when registering an account, updating your profile, using AI Copilot queries, or submitting support tickets (such as name, email address, phone, and organization).
+            We collect information you provide directly to us when registering an account, updating your profile, downloading projects, or submitting support tickets (such as name, email address, phone, and organization).
           </p>
         </div>
 

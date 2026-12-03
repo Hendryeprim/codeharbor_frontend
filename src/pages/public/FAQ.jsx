@@ -6,8 +6,8 @@ export const FAQ = () => {
 
   const faqs = [
     {
-      q: 'What is CoderHarbor & how does Harbor AI Copilot work?',
-      a: 'CoderHarbor is a digital marketplace and centralized repository for production-grade software applications and developer boilerplates. Harbor AI Copilot analyzes customer functional requirements, matches them semantically to codebase repositories, and runs automated architectural security & scalability audits.',
+      q: 'What is CoderHarbor & how does it work?',
+      a: 'CoderHarbor is a digital marketplace and centralized repository for production-grade software applications and developer boilerplates. Browse verified repositories, explore live interactive previews, and download authorized projects seamlessly.',
     },
     {
       q: 'Why does the checkout show "Coming Soon"?',
@@ -42,7 +42,7 @@ export const FAQ = () => {
           Frequently Asked Questions
         </h1>
         <p className="text-xs sm:text-sm text-[#C0C7D1]">
-          Find answers regarding our platform architecture, licensing rules, and AI roadmap.
+          Find answers regarding our platform architecture, licensing rules, and project downloads.
         </p>
       </div>
 

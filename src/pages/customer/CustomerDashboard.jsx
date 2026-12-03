@@ -50,13 +50,13 @@ export const CustomerDashboard = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#C084FC]/10 text-[#C084FC] text-[10px] font-mono font-bold mb-3 border border-[#C084FC]/30">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Developer AI Workspace</span>
+            <span>Developer Workspace</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
             Welcome back, {user?.name}!
           </h1>
           <p className="text-xs text-[#C0C7D1] mt-1 max-w-xl leading-relaxed">
-            Manage your authorized codebases, explore open-source developer starter kits, and run automated AI architecture inspections.
+            Manage your authorized codebases, explore open-source developer starter kits, and test live interactive project previews.
           </p>
         </div>
 
@@ -171,7 +171,7 @@ export const CustomerDashboard = () => {
       <div className="bg-[#140F28] border border-amber-500/30 rounded-2xl p-5 flex items-start gap-3.5">
         <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
         <div className="text-xs text-amber-200 leading-relaxed">
-          <strong className="font-bold">Purchasing Notice:</strong> Payment gateway processing for commercial products is currently in development. You can explore all application architectures, run AI diagnostics, and test live previews right now.
+          <strong className="font-bold">Purchasing Notice:</strong> Payment gateway processing for commercial products is currently in development. You can explore all application architectures and test live previews right now.
         </div>
       </div>
     </div>

@@ -24,7 +24,7 @@ export const Footer = () => {
               </div>
             </Link>
             <p className="text-xs text-slate-300 leading-relaxed max-w-sm">
-              <strong className="text-white">CoderHarbor</strong> is an advanced, centralized digital software repository engineered for developers and agencies to explore, inspect, and acquire production-grade codebases with integrated Harbor AI architectural matching.
+              <strong className="text-white">CoderHarbor</strong> is an advanced, centralized digital software repository engineered for developers and agencies to explore, inspect, and acquire production-grade codebases cleanly.
             </p>
             <p className="text-xs text-[#C084FC] font-mono flex items-center gap-2 pt-1">
               <Compass className="w-4 h-4 text-white" />

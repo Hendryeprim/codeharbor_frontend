@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { ComingSoonBadge, FreeBadge, ProductTypeBadge } from '../../components/common/Badge';
 import { ComingSoonModal } from '../../components/common/ComingSoonModal';
 import { LivePreviewModal } from '../../components/common/LivePreviewModal';
-import { AIProjectInspector } from '../../components/ai/AIProjectInspector';
 import {
   ExternalLink,
   Download,
@@ -618,9 +617,6 @@ export const ProjectDetails = () => {
           </div>
         </div>
       </div>
-
-      {/* AI CODEBASE & ARCHITECTURE INSPECTOR */}
-      <AIProjectInspector slug={product.slug} projectTitle={product.title} />
 
       {/* Deep Technical Specifications Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">

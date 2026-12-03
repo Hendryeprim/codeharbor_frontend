@@ -64,7 +64,7 @@ export const Register = () => {
             Create Developer Account
           </h2>
           <p className="text-xs text-[#C0C7D1] mt-1">
-            Join the harbor to access free developer kits and AI architecture tools.
+            Join the harbor to access free developer kits and production project templates.
           </p>
         </div>
 
