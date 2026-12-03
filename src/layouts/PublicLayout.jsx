@@ -2,7 +2,6 @@ import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
-import { HarborAICopilot } from '../components/ai/HarborAICopilot';
 
 export const PublicLayout = () => {
   const location = useLocation();
@@ -15,7 +14,6 @@ export const PublicLayout = () => {
         <Outlet />
       </main>
       {!isAuthPage && <Footer />}
-      {!isAuthPage && <HarborAICopilot />}
     </div>
   );
 };
