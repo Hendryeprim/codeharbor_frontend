@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Reply,
   MessageSquare,
+  Trash2,
 } from 'lucide-react';
 
 export const AdminNotifications = () => {
@@ -68,6 +69,28 @@ export const AdminNotifications = () => {
       setSelectedEmpIds((prev) => (prev.includes(replyTo) ? prev : [replyTo]));
     }
   }, [searchParams]);
+
+  const handleDeleteNotification = async (id) => {
+    try {
+      const res = await adminPortalAPI.deleteNotification(id);
+      if (res.success) {
+        setNotifications((prev) => prev.filter((n) => n.id !== id));
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to delete notification.');
+    }
+  };
+
+  const handleDeleteSentMessage = async (id) => {
+    try {
+      const res = await adminPortalAPI.deleteSentNotification(id);
+      if (res.success) {
+        setSentMessages((prev) => prev.filter((m) => m.id !== id));
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to delete sent message.');
+    }
+  };
 
   const handleQuickReplyToEmployee = (notif) => {
     let targetId = '';
@@ -423,9 +446,19 @@ export const AdminNotifications = () => {
                         Sent to {d.sentCount || recips.length} employee(s)
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-mono">
-                      {new Date(log.createdAt).toLocaleString()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        {new Date(log.createdAt).toLocaleString()}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSentMessage(log.id)}
+                        title="Delete sent message"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p className="text-slate-300">{d.message}</p>
                   {recips.length > 0 && (
@@ -512,6 +545,14 @@ export const AdminNotifications = () => {
                     <span>Mark Read</span>
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => handleDeleteNotification(n.id)}
+                  title="Delete notification"
+                  className="p-2 rounded-xl bg-rose-950/40 text-rose-400 border border-rose-500/30 hover:bg-rose-900/50 transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           ))}

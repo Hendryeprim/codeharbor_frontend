@@ -294,6 +294,10 @@ export const adminPortalAPI = {
     apiRequest('/admin/notifications/send', { method: 'POST', body: JSON.stringify(data) }),
   markNotificationRead: (id) =>
     apiRequest(`/admin/notifications/${id}/read`, { method: 'PATCH' }),
+  deleteNotification: (id) =>
+    apiRequest(`/admin/notifications/${id}`, { method: 'DELETE' }),
+  deleteSentNotification: (id) =>
+    apiRequest(`/admin/notifications/sent/${id}`, { method: 'DELETE' }),
   getAuditLogs: () => apiRequest('/admin/audit-logs'),
 };
 
