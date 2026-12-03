@@ -1,6 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { employeeCurriculumAPI, getFullPreviewUrl } from '../services/api';
 import { detectLanguageInfo } from '../utils/languageDetect';
+
+const computeQuickSig = (f) => {
+  const data = f.isBinary && typeof f.contentBase64 === 'string' ? f.contentBase64 : String(f.content ?? '');
+  return `${f.isBinary ? 'b' : 't'}:${data.length}:${data.slice(0, 48)}:${data.slice(-48)}`;
+};
 
 export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClient = employeeCurriculumAPI } = {}) => {
   const [running, setRunning] = useState(false);
@@ -12,19 +17,45 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClien
   const [cwd, setCwd] = useState('');
   const [livePreviewUrl, setLivePreviewUrl] = useState('');
   const [visualReport, setVisualReport] = useState(null);
+  const syncedSignaturesRef = useRef(new Map());
+
+  useEffect(() => {
+    syncedSignaturesRef.current.clear();
+  }, [taskId]);
+
+  const buildDeltaPayload = useCallback((files = []) => {
+    const nextSignatures = new Map(syncedSignaturesRef.current);
+    const changed = [];
+    for (const f of files) {
+      const filename = f.path || f.filename;
+      if (!filename) continue;
+      const sig = computeQuickSig(f);
+      if (syncedSignaturesRef.current.get(filename) !== sig) {
+        changed.push({
+          filename,
+          content: f.content ?? '',
+          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
+        });
+        nextSignatures.set(filename, sig);
+      }
+    }
+    return {
+      changed,
+      commit: () => {
+        syncedSignaturesRef.current = nextSignatures;
+      },
+    };
+  }, []);
 
   const refreshEnv = useCallback(
     async (files = []) => {
       if (!taskId) return;
       try {
         setEnvLoading(true);
-        const payload = files.map((f) => ({
-          filename: f.path || f.filename,
-          content: f.content ?? '',
-          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
-        }));
-        const res = await apiClient.getEnvStatus(taskId, payload);
+        const { changed, commit } = buildDeltaPayload(files);
+        const res = await apiClient.getEnvStatus(taskId, changed);
         if (res.success) {
+          commit();
           setEnvStatus(res);
         }
       } catch (err) {
@@ -33,7 +64,7 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClien
         setEnvLoading(false);
       }
     },
-    [taskId, apiClient]
+    [taskId, apiClient, buildDeltaPayload]
   );
 
   const createVenv = useCallback(
@@ -41,13 +72,10 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClien
       if (!taskId) return;
       try {
         setCreatingVenv(true);
-        const payload = files.map((f) => ({
-          filename: f.path || f.filename,
-          content: f.content ?? '',
-          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
-        }));
-        const res = await apiClient.createVenv(taskId, 'venv', payload);
+        const { changed, commit } = buildDeltaPayload(files);
+        const res = await apiClient.createVenv(taskId, 'venv', changed);
         if (res.success) {
+          commit();
           setEnvStatus(res);
           setExecutionResult({
             stdout: `${res.message || 'Virtual environment created and activated.'}\n`,
@@ -103,15 +131,11 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClien
           command: cmdDisplay,
         });
 
-        const mappedFiles = files.map((f) => ({
-          filename: f.path || f.filename,
-          content: f.content ?? '',
-          ...(f.isBinary ? { isBinary: true, contentBase64: f.contentBase64 } : {}),
-        }));
+        const { changed, commit } = buildDeltaPayload(files);
 
         const startRes = await apiClient.startTerminal(taskId, {
           code,
-          projectFiles: mappedFiles,
+          projectFiles: changed,
           entryFile,
           rawCommand,
           skillSlug,
@@ -120,6 +144,8 @@ export const useInteractiveTerminal = ({ taskId, onRequirementsUpdated, apiClien
         if (!startRes.success || !startRes.sessionId) {
           throw new Error(startRes.message || 'Failed to start terminal session.');
         }
+
+        commit();
 
         if (startRes.cwd !== undefined) setCwd(startRes.cwd);
         if (startRes.venv) {
