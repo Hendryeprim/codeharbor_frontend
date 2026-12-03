@@ -20,13 +20,13 @@ import {
 } from 'lucide-react';
 
 const DEFAULT_SKILLS = [
-  { id: 'python', name: 'Python', slug: 'python' },
-  { id: 'java', name: 'Java', slug: 'java' },
-  { id: 'sql', name: 'SQL', slug: 'sql' },
-  { id: 'plsql', name: 'PL/SQL', slug: 'plsql' },
   { id: 'data-analysis', name: 'Data Analysis', slug: 'data-analysis' },
-  { id: 'software-testing', name: 'Software Testing', slug: 'software-testing' },
   { id: 'gen-ai', name: 'Gen AI', slug: 'gen-ai' },
+  { id: 'java', name: 'Java', slug: 'java' },
+  { id: 'plsql', name: 'PL/SQL', slug: 'plsql' },
+  { id: 'python', name: 'Python', slug: 'python' },
+  { id: 'software-testing', name: 'Software Testing', slug: 'software-testing' },
+  { id: 'sql', name: 'SQL', slug: 'sql' },
 ];
 
 export const AdminSkillCurriculum = () => {
@@ -324,7 +324,7 @@ export const AdminSkillCurriculum = () => {
           >
             All Skills
           </button>
-          {skills.map((s) => (
+          {effectiveSkills.map((s) => (
             <button
               key={s.id}
               onClick={() => setSelectedSkillId(s.id)}
@@ -336,7 +336,7 @@ export const AdminSkillCurriculum = () => {
             >
               <span>{s.name}</span>
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-black/40">
-                {s.totalTasks}
+                {s.totalTasks ?? 0}
               </span>
             </button>
           ))}

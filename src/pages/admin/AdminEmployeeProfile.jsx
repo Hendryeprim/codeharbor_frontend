@@ -185,6 +185,7 @@ export const AdminEmployeeProfile = () => {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 font-mono text-[10px] uppercase">
+                <th className="pb-3 pr-3 font-bold">S.No</th>
                 <th className="pb-3 font-bold">Project Title</th>
                 <th className="pb-3 font-bold">Type</th>
                 <th className="pb-3 font-bold">Status</th>
@@ -197,13 +198,14 @@ export const AdminEmployeeProfile = () => {
             <tbody className="divide-y divide-slate-800/60">
               {assignments.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-6 text-center text-slate-500">
+                  <td colSpan={8} className="py-6 text-center text-slate-500">
                     No projects assigned to this employee yet.
                   </td>
                 </tr>
               ) : (
-                assignments.map((a) => (
+                assignments.map((a, idx) => (
                   <tr key={a.assignmentId} className="hover:bg-[#131B2E]/60 transition">
+                    <td className="py-3 pr-3 font-mono font-bold text-slate-400">{idx + 1}</td>
                     <td className="py-3 font-bold text-white">{a.projectTitle}</td>
                     <td className="py-3 text-slate-400 font-mono text-[11px]">{a.projectType}</td>
                     <td className="py-3">

@@ -358,6 +358,7 @@ export const AdminEmployees = () => {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="bg-[#131B2E] border-b border-slate-800 text-slate-400 font-mono text-[10px] uppercase">
+                    <th className="py-3 px-4 font-bold">S.No</th>
                     <th className="py-3 px-4 font-bold">Employee ID</th>
                     <th className="py-3 px-4 font-bold">Name & Email</th>
                     <th className="py-3 px-4 font-bold">Primary Skill</th>
@@ -373,19 +374,20 @@ export const AdminEmployees = () => {
                 <tbody className="divide-y divide-slate-800/60">
                   {loading ? (
                     <tr>
-                      <td colSpan={10} className="py-12 text-center text-slate-400">
+                      <td colSpan={11} className="py-12 text-center text-slate-400">
                         <div className="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-cyan-400"></div>
                       </td>
                     </tr>
                   ) : employees.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-10 text-center text-slate-500">
+                      <td colSpan={11} className="py-10 text-center text-slate-500">
                         No employees matching the criteria.
                       </td>
                     </tr>
                   ) : (
-                    employees.map((emp) => (
+                    employees.map((emp, idx) => (
                       <tr key={emp.id} className="hover:bg-[#131B2E]/60 transition">
+                        <td className="py-3.5 px-4 font-mono font-bold text-slate-400">{idx + 1}</td>
                         <td className="py-3.5 px-4 font-mono font-bold text-cyan-400">{emp.employeeId}</td>
                         <td className="py-3.5 px-4">
                           <p className="font-bold text-white">{emp.name}</p>
@@ -696,6 +698,7 @@ export const AdminEmployees = () => {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="bg-[#131B2E] border-b border-slate-800 text-slate-400 font-mono text-[10px] uppercase">
+                    <th className="py-3 px-4 font-bold">S.No</th>
                     <th className="py-3 px-4 font-bold">Project Name</th>
                     <th className="py-3 px-4 font-bold">Assigned Employee</th>
                     <th className="py-3 px-4 font-bold">Tech Stack</th>
@@ -707,13 +710,14 @@ export const AdminEmployees = () => {
                 <tbody className="divide-y divide-slate-800/60">
                   {managedProjects.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-500">
+                      <td colSpan={7} className="py-8 text-center text-slate-500">
                         No internal projects created yet.
                       </td>
                     </tr>
                   ) : (
-                    managedProjects.map((proj) => (
+                    managedProjects.map((proj, idx) => (
                       <tr key={proj.id} className="hover:bg-[#131B2E]/60 transition">
+                        <td className="py-3.5 px-4 font-mono font-bold text-slate-400">{idx + 1}</td>
                         <td className="py-3.5 px-4 font-bold text-white">{proj.name}</td>
                         <td className="py-3.5 px-4">
                           {proj.employee ? (
