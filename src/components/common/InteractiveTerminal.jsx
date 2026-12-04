@@ -53,12 +53,12 @@ export const InteractiveTerminal = ({
   const resolvedPreviewUrl = livePreviewUrl ? getFullPreviewUrl(livePreviewUrl) : '';
 
   useEffect(() => {
-    if (visualReport) {
+    if (visualReport && (executionResult?.exitCode === 0 || (visualReport.charts?.length || 0) > 0 || (visualReport.sheets?.length || 0) > 0 || (visualReport.cells?.length || 0) > 0)) {
       setViewMode('studio');
     } else if (!visualReport && viewMode === 'studio') {
       setViewMode('terminal');
     }
-  }, [visualReport]);
+  }, [visualReport, executionResult?.exitCode]);
   const [commandInput, setCommandInput] = useState('');
   const [history, setHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
