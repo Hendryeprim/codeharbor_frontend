@@ -29,6 +29,7 @@ export const pickPreferredEntryFile = (filesList = []) => {
   const getBase = (p) => (p.includes('/') ? p.slice(p.lastIndexOf('/') + 1) : p).toLowerCase();
   const hasContent = (f) => Boolean(f?.isBinary || String(f?.content ?? '').trim().length > 0);
   const isInitPy = (p) => getBase(p) === '__init__.py';
+  const isConfigFile = (p) => /\.config\.(?:js|ts|mjs|cjs)$/i.test(p);
 
   // 1. If project has Java files with `public static void main(...)`, prefer that runnable entry
   const javaMainFile = filesList.find((f) => {
@@ -55,7 +56,22 @@ export const pickPreferredEntryFile = (filesList = []) => {
     if (nestedMatches.length > 0) return nestedMatches[0];
   }
 
-  // 3. First non-empty runnable code/data file excluding __init__.py
+  // 3. First non-empty code/notebook/test script excluding __init__.py and *.config.* files
+  const codeScriptExt = /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx)$/i;
+  const specOrTestMatch = filesList.find((f) => {
+    const p = getPath(f);
+    return /(?:\.(?:spec|test)\.(?:js|ts)|(?:^|\/)test_[^/]+\.py)$/i.test(p) && hasContent(f);
+  });
+  if (specOrTestMatch && !filesList.some((f) => ['app.py', 'main.py'].includes(getBase(getPath(f))))) {
+    return specOrTestMatch;
+  }
+  const nonEmptyCodeScript = filesList.find((f) => {
+    const p = getPath(f);
+    return codeScriptExt.test(p) && !isInitPy(p) && !isConfigFile(p) && hasContent(f);
+  });
+  if (nonEmptyCodeScript) return nonEmptyCodeScript;
+
+  // 4. First non-empty runnable code/data file excluding __init__.py
   const runnableExt = /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|xlsx|xlsm|xls|csv|pbix|pbit|pbip|bim|tmdl|dax|pq)$/i;
   const nonEmptyRunnable = filesList.find((f) => {
     const p = getPath(f);
