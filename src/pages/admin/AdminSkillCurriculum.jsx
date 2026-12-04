@@ -401,6 +401,7 @@ export const AdminSkillCurriculum = () => {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[#334155] bg-[#131B2E] text-slate-400 font-mono uppercase text-[10px]">
+                  <th className="p-4">S.No</th>
                   <th className="p-4">Skill & Level</th>
                   <th className="p-4">Task Title</th>
                   <th className="p-4">Difficulty</th>
@@ -411,8 +412,9 @@ export const AdminSkillCurriculum = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
-                {tasks.map((task) => (
+                {tasks.map((task, idx) => (
                   <tr key={task.id} className="hover:bg-[#131B2E]/60 transition">
+                    <td className="p-4 font-mono font-bold text-slate-400">{idx + 1}</td>
                     <td className="p-4">
                       <div className="flex flex-col">
                         <span className="font-bold text-white text-xs">{task.skill?.name}</span>
