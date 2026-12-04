@@ -14,6 +14,16 @@ export const getApiBaseUrl = () => {
 
 const API_BASE_URL = getApiBaseUrl();
 
+const toQueryString = (params = {}) => {
+  const sp = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '' && v !== 'undefined' && v !== 'null') {
+      sp.append(k, String(v));
+    }
+  });
+  return sp.toString();
+};
+
 export const getFullImageUrl = (url) => {
   if (!url || typeof url !== 'string') {
     return 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=400&q=80';
@@ -485,7 +495,7 @@ export const adminCurriculumAPI = {
       body: JSON.stringify(data),
     }),
   getTasks: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
+    const q = toQueryString(params);
     return apiRequest(`/admin/curriculum/tasks${q ? `?${q}` : ''}`);
   },
   testTaskProject: (data, taskId = null) =>
@@ -517,7 +527,7 @@ export const adminCurriculumAPI = {
       body: JSON.stringify({ skillIds }),
     }),
   getSubmissions: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
+    const q = toQueryString(params);
     return apiRequest(`/admin/curriculum/submissions${q ? `?${q}` : ''}`);
   },
   runSubmissionCode: (submissionId) =>
