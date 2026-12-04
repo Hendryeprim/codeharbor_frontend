@@ -101,7 +101,15 @@ export const AdminSkillCurriculum = () => {
       ]);
 
       if (sRes.success) setSkills(sRes.skills || []);
-      if (tRes.success) setTasks(tRes.tasks || []);
+      let loadedTasks = tRes.success ? (tRes.tasks || []) : [];
+      if (loadedTasks.length === 0 && sRes.success && (sRes.skills || []).some((s) => (s.totalTasks ?? 0) > 0)) {
+        const retryTasks = await adminCurriculumAPI.getTasks({
+          skillId: selectedSkillId !== 'ALL' ? selectedSkillId : undefined,
+          level: selectedLevel !== 'ALL' ? selectedLevel : undefined,
+        });
+        if (retryTasks.success) loadedTasks = retryTasks.tasks || [];
+      }
+      setTasks(loadedTasks);
     } catch (err) {
       setError(err.message || 'Failed to load curriculum data.');
     } finally {
@@ -293,6 +301,18 @@ export const AdminSkillCurriculum = () => {
             <span>{actionSuccess}</span>
           </div>
           <button onClick={() => setActionSuccess('')} className="text-slate-400 hover:text-white">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div className="p-4 bg-rose-950/40 border border-rose-600/60 rounded-2xl text-rose-300 text-xs flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button onClick={() => setError('')} className="text-slate-400 hover:text-white">
             <X className="w-4 h-4" />
           </button>
         </div>
