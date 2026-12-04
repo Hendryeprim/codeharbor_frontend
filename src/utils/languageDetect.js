@@ -10,8 +10,8 @@ export const pickPreferredEntryFile = (filesList = []) => {
     'streamlit_app.py',
     'main.py',
     'run.py',
-    'server.py',
     'generate_pbip.py',
+    'server.py',
     'analysis.py',
     'eda.py',
     'dashboard.py',
@@ -55,15 +55,7 @@ export const pickPreferredEntryFile = (filesList = []) => {
     if (nestedMatches.length > 0) return nestedMatches[0];
   }
 
-  // 3. First non-empty code/notebook script excluding __init__.py (prefer code over raw data files)
-  const codeScriptExt = /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx)$/i;
-  const nonEmptyCodeScript = filesList.find((f) => {
-    const p = getPath(f);
-    return codeScriptExt.test(p) && !isInitPy(p) && hasContent(f);
-  });
-  if (nonEmptyCodeScript) return nonEmptyCodeScript;
-
-  // 4. First non-empty data/PowerBI file
+  // 3. First non-empty runnable code/data file excluding __init__.py
   const runnableExt = /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx|xlsx|xlsm|xls|csv|pbix|pbit|pbip|bim|tmdl|dax|pq)$/i;
   const nonEmptyRunnable = filesList.find((f) => {
     const p = getPath(f);
