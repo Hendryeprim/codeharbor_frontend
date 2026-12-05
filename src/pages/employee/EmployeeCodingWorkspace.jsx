@@ -2,18 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { employeeCurriculumAPI } from '../../services/api';
 import { ProjectFolderTree } from '../../components/common/ProjectFolderTree';
-import { InteractiveTerminal } from '../../components/common/InteractiveTerminal';
 import { detectLanguageInfo, pickPreferredEntryFile } from '../../utils/languageDetect';
-import { useInteractiveTerminal } from '../../hooks/useInteractiveTerminal';
 import {
   Code2,
-  Play,
   UploadCloud,
   ArrowLeft,
   CheckCircle2,
   Clock,
   AlertCircle,
-  Terminal,
   FolderGit2,
   FileCode2,
   RotateCcw,
@@ -43,40 +39,6 @@ export const EmployeeCodingWorkspace = () => {
   const [submitSuccess, setSubmitSuccess] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
-
-  const {
-    running,
-    terminalSessionId,
-    executionResult,
-    setExecutionResult,
-    envStatus,
-    envLoading,
-    creatingVenv,
-    cwd,
-    livePreviewUrl,
-    visualReport,
-    refreshEnv,
-    createVenv,
-    runSession,
-    sendInput,
-    stopProcess,
-    stopPreview,
-    clearOutput,
-  } = useInteractiveTerminal({
-    taskId,
-    onRequirementsUpdated: (newReqContent) => {
-      setRepoFiles((prev) => {
-        const exists = prev.some((f) => (f.path || f.filename) === 'requirements.txt');
-        if (exists) {
-          return prev.map((f) =>
-            (f.path || f.filename) === 'requirements.txt' ? { ...f, content: newReqContent } : f
-          );
-        }
-        return [...prev, { path: 'requirements.txt', filename: 'requirements.txt', content: newReqContent }];
-      });
-      if (activeFile === 'requirements.txt') setCode(newReqContent);
-    },
-  });
 
   const pickPreferredFile = pickPreferredEntryFile;
 
@@ -192,64 +154,6 @@ export const EmployeeCodingWorkspace = () => {
   };
 
   // Auto-inspect venv and requirements.txt once files finish loading
-  useEffect(() => {
-    if (!loading && task && repoFiles.length > 0) {
-      refreshEnv(repoFiles);
-    }
-  }, [loading, task?.id]);
-
-  const handleRunFileTarget = async (targetFilePath = activeFile, commandLabel = '') => {
-    const fileObj = repoFiles.find((f) => (f.path || f.filename) === targetFilePath);
-    const codeToRun = fileObj ? (fileObj.content ?? '') : code;
-    const entryName =
-      targetFilePath ||
-      activeFile ||
-      `solution.${
-        task?.skillSlug === 'sql' || task?.skillSlug === 'plsql'
-          ? 'sql'
-          : task?.skillSlug === 'java'
-          ? 'java'
-          : 'py'
-      }`;
-
-    if (fileObj && targetFilePath !== activeFile) {
-      setActiveFile(targetFilePath);
-      setCode(codeToRun);
-    }
-
-    if ((!codeToRun || !codeToRun.trim()) && !fileObj?.isBinary) {
-      setExecutionResult({
-        stdout: '',
-        stderr: 'Please write code in the editor before running.',
-        executionTimeMs: 0,
-        exitCode: 1,
-        success: false,
-        command: commandLabel || entryName,
-      });
-      return;
-    }
-
-    await runSession({
-      files: repoFiles,
-      code: codeToRun,
-      entryFile: entryName,
-      skillSlug: task?.skillSlug,
-      commandLabel,
-    });
-  };
-
-  const handleRunCommand = (rawCommand) =>
-    runSession({
-      files: repoFiles,
-      code,
-      entryFile: activeFile || 'main.py',
-      rawCommand,
-      skillSlug: task?.skillSlug,
-      commandLabel: rawCommand,
-    });
-
-  const handleRunCode = () => handleRunFileTarget(activeFile);
-
   const handleSubmitTask = async () => {
     setSubmitError('');
     const cleanRepo = githubRepoUrl.trim();
@@ -263,7 +167,7 @@ export const EmployeeCodingWorkspace = () => {
       setSubmitSuccess('');
       const res = await employeeCurriculumAPI.submitTask(taskId, {
         githubRepoUrl: cleanRepo,
-        executionOutput: executionResult?.stdout || '',
+        executionOutput: '',
       });
 
       if (res.success) {
@@ -287,7 +191,6 @@ export const EmployeeCodingWorkspace = () => {
     } else {
       setCode(task?.initialCode || '');
     }
-    setExecutionResult(null);
     setResetConfirmOpen(false);
   };
 
@@ -508,7 +411,7 @@ export const EmployeeCodingWorkspace = () => {
                     {code || 'Binary Excel / Power BI dataset loaded in workspace.'}
                   </p>
                   <p className="text-[11px] text-cyan-400 font-mono">
-                    Click &quot;Run Code&quot; to inspect sheets, columns, summary stats, visuals &amp; DAX measures in Terminal.
+                    Download the project ZIP above to inspect or work with this binary dataset locally.
                   </p>
                 </div>
               ) : (
@@ -544,16 +447,7 @@ export const EmployeeCodingWorkspace = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-between pt-2">
-              <button
-                onClick={handleRunCode}
-                disabled={running}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-xs flex items-center gap-2 shadow-neon-glow hover:brightness-110 transition disabled:opacity-50"
-              >
-                <Play className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
-                <span>{running ? 'Running in Sandbox...' : 'Run Code'}</span>
-              </button>
-
+            <div className="flex items-center justify-end pt-2">
               <button
                 onClick={handleSubmitTask}
                 disabled={submitting || isApproved}
@@ -578,30 +472,6 @@ export const EmployeeCodingWorkspace = () => {
               </button>
             </div>
           </div>
-
-          {/* Interactive Terminal / Output Panel */}
-          <InteractiveTerminal
-            files={repoFiles}
-            activeFile={activeFile}
-            skillSlug={task.skillSlug}
-            running={running}
-            interactiveActive={Boolean(terminalSessionId)}
-            executionResult={executionResult}
-            envStatus={envStatus}
-            envLoading={envLoading}
-            creatingVenv={creatingVenv}
-            cwd={cwd}
-            livePreviewUrl={livePreviewUrl}
-            visualReport={visualReport}
-            onRunFile={(targetPath, cmd) => handleRunFileTarget(targetPath, cmd)}
-            onRunCommand={handleRunCommand}
-            onSendInput={sendInput}
-            onStopProcess={stopProcess}
-            onStopPreview={stopPreview}
-            onClearOutput={clearOutput}
-            onRefreshEnv={() => refreshEnv(repoFiles)}
-            onCreateVenv={() => createVenv(repoFiles)}
-          />
         </div>
       </div>
       {/* Reset Confirmation Modal */}
