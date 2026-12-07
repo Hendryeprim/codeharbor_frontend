@@ -28,7 +28,7 @@ export const pickPreferredEntryFile = (filesList = []) => {
   const getPath = (f) => String(f?.path || f?.filename || '').replace(/\\/g, '/').trim();
   const getBase = (p) => (p.includes('/') ? p.slice(p.lastIndexOf('/') + 1) : p).toLowerCase();
   const hasContent = (f) => Boolean(f?.isBinary || String(f?.content ?? '').trim().length > 0);
-  const isInitPy = (p) => ['__init__.py', 'conftest.py', 'setup.py'].includes(getBase(p));
+  const isInitPy = (p) => getBase(p) === '__init__.py';
   const isConfigFile = (p) => /\.config\.(?:js|ts|mjs|cjs)$/i.test(p);
 
   // 1. If project has Java files with `public static void main(...)`, prefer that runnable entry
@@ -60,11 +60,7 @@ export const pickPreferredEntryFile = (filesList = []) => {
   const codeScriptExt = /\.(py|ipynb|java|sql|pls|plsql|js|ts|jsx|tsx)$/i;
   const specOrTestMatch = filesList.find((f) => {
     const p = getPath(f);
-    return (
-      /(?:\.(?:spec|test|cy)\.(?:js|ts|mjs|cjs|jsx|tsx)|(?:^|\/)test_[^/]+\.py$|_test\.py$|(?:Test|Tests|Spec)\.java)$/i.test(p) &&
-      !isConfigFile(p) &&
-      hasContent(f)
-    );
+    return /(?:\.(?:spec|test)\.(?:js|ts)|(?:^|\/)test_[^/]+\.py)$/i.test(p) && hasContent(f);
   });
   if (specOrTestMatch && !filesList.some((f) => ['app.py', 'main.py'].includes(getBase(getPath(f))))) {
     return specOrTestMatch;
