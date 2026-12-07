@@ -35,7 +35,11 @@ export const AdminManagedProjects = () => {
       setLoading(true);
       setError('');
       const params = {};
-      if (currentStatus) params.status = currentStatus;
+      if (currentStatus === 'UNASSIGNED') {
+        params.assignmentState = 'unassigned';
+      } else if (currentStatus) {
+        params.status = currentStatus;
+      }
       if (search) params.search = search;
 
       const res = await adminPortalAPI.getProjects(params);
@@ -69,6 +73,7 @@ export const AdminManagedProjects = () => {
   const tabs = [
     { label: 'All Projects', value: '' },
     { label: 'Assigned', value: 'ASSIGNED' },
+    { label: 'Unassigned', value: 'UNASSIGNED' },
     { label: 'In Progress', value: 'IN_PROGRESS' },
     { label: 'Submitted', value: 'SUBMITTED' },
     { label: 'Under Review', value: 'UNDER_REVIEW' },
@@ -173,8 +178,14 @@ export const AdminManagedProjects = () => {
                     <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
                       {p.projectType}
                     </span>
-                    <span className={`text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full ${getStatusBadge(p.status)}`}>
-                      {p.status.replace('_', ' ')}
+                    <span
+                      className={`text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                        !emp
+                          ? 'bg-slate-800 text-slate-300 border border-slate-700'
+                          : getStatusBadge(p.status)
+                      }`}
+                    >
+                      {!emp ? 'UNASSIGNED' : p.status.replace('_', ' ')}
                     </span>
                   </div>
 
@@ -235,13 +246,23 @@ export const AdminManagedProjects = () => {
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <Link
-                      to="/admin/task-submissions"
-                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white font-bold text-xs hover:brightness-110 flex items-center gap-1"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Review</span>
-                    </Link>
+                    {p.submissionId || p.assignmentId ? (
+                      <Link
+                        to={
+                          p.submissionId
+                            ? `/admin/project-reviews/${p.submissionId}`
+                            : `/admin/managed-projects/inspect/${p.assignmentId}`
+                        }
+                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white font-bold text-xs hover:brightness-110 flex items-center gap-1"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>{p.submissionId ? 'Inspect' : 'View'}</span>
+                      </Link>
+                    ) : (
+                      <span className="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-400 font-bold text-[11px] border border-slate-700">
+                        Template / Unassigned
+                      </span>
+                    )}
 
                     <button
                       onClick={() => handleDelete(p.id, p.title)}

@@ -232,7 +232,11 @@ export const AdminEmployeeProfile = () => {
                     </td>
                     <td className="py-3 text-right">
                       <Link
-                        to={`/admin/managed-projects`}
+                        to={
+                          a.submissionId
+                            ? `/admin/project-reviews/${a.submissionId}`
+                            : `/admin/managed-projects/inspect/${a.assignmentId}`
+                        }
                         className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]"
                       >
                         Inspect

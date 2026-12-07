@@ -265,6 +265,8 @@ export const adminPortalAPI = {
   createProject: (data) =>
     apiRequest('/admin/managed-projects', { method: 'POST', body: JSON.stringify(data) }),
   getProjectById: (id) => apiRequest(`/admin/managed-projects/${id}`),
+  getAssignmentInspect: (assignmentId) =>
+    apiRequest(`/admin/managed-projects/assignments/${assignmentId}`),
   updateProject: (id, data) =>
     apiRequest(`/admin/managed-projects/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   deleteProject: (id) =>

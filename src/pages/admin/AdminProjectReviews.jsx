@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 
 export const AdminProjectReviews = () => {
-  const { submissionId } = useParams();
+  const { submissionId, assignmentId } = useParams();
   const navigate = useNavigate();
 
   const [reviews, setReviews] = useState([]);
@@ -89,10 +89,12 @@ export const AdminProjectReviews = () => {
       const res = await adminPortalAPI.getReviews();
       if (res.success) {
         setReviews(res.reviews || []);
-        if (submissionId) {
-          fetchSingleReview(submissionId);
+        if (assignmentId) {
+          await fetchAssignmentInspection(assignmentId);
+        } else if (submissionId) {
+          await fetchSingleReview(submissionId);
         } else if (res.reviews?.length > 0 && !selectedReview) {
-          fetchSingleReview(res.reviews[0].id);
+          await fetchSingleReview(res.reviews[0].id);
         }
       }
     } catch (err) {
@@ -125,9 +127,36 @@ export const AdminProjectReviews = () => {
     }
   };
 
+  const fetchAssignmentInspection = async (assignId) => {
+    try {
+      const res = await adminPortalAPI.getAssignmentInspect(assignId);
+      if (res.success) {
+        setSelectedReview(res);
+        const latestVer = res.submission?.versions?.[0] || null;
+        if (latestVer) {
+          setSelectedVersionId(latestVer.id);
+          const latestExec = latestVer.executions?.[0] || null;
+          if (latestExec) {
+            setConsoleLogs(latestExec.consoleLogs || '');
+            setExecutionReport(latestExec);
+          } else {
+            setConsoleLogs('Ready for isolated sandbox execution.\nClick "Run Project" or "Run Tests" to initialize sandbox container.');
+            setExecutionReport(null);
+          }
+        } else {
+          setSelectedVersionId(null);
+          setConsoleLogs('');
+          setExecutionReport(null);
+        }
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to load project assignment details.');
+    }
+  };
+
   useEffect(() => {
     fetchReviewsList();
-  }, [submissionId]);
+  }, [submissionId, assignmentId]);
 
   const handleRunExecution = async () => {
     if (!selectedVersionId) return;
@@ -212,8 +241,9 @@ export const AdminProjectReviews = () => {
   };
 
   const currentSubmission = selectedReview?.submission;
+  const currentAssignment = selectedReview?.assignment;
   const currentEmployee = selectedReview?.employee;
-  const currentProject = currentSubmission?.project;
+  const currentProject = currentSubmission?.project || selectedReview?.project;
   const versions = currentSubmission?.versions || [];
   const currentVersion = versions.find((v) => v.id === selectedVersionId) || versions[0] || null;
 
@@ -303,7 +333,75 @@ export const AdminProjectReviews = () => {
 
         {/* Right Review Workspace (3 Cols) */}
         <div className="lg:col-span-3 space-y-6">
-          {!currentSubmission ? (
+          {!currentSubmission && currentAssignment ? (
+            <div className="p-6 rounded-3xl bg-[#0F172A] border border-[#334155] space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+                      {currentProject?.projectType || 'Real-Time Project'}
+                    </span>
+                    <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-cyan-950 text-[#00FFC6] border border-cyan-500/30">
+                      {currentProject?.primarySkill}
+                    </span>
+                    <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                      {String(currentAssignment.status || 'ASSIGNED').replace('_', ' ')}
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-black text-white">{currentProject?.title}</h2>
+                  <p className="text-xs text-slate-400">
+                    Assigned Employee:{' '}
+                    <span className="text-white font-bold">{currentEmployee?.user?.name}</span>{' '}
+                    ({currentEmployee?.employeeId}) • {currentEmployee?.designation}
+                  </p>
+                </div>
+
+                {currentEmployee?.id && (
+                  <Link
+                    to={`/admin/employees/${currentEmployee.id}`}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1.5 self-start"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back to Employee</span>
+                  </Link>
+                )}
+              </div>
+
+              {currentProject?.description && (
+                <p className="text-xs text-slate-300 leading-relaxed">{currentProject.description}</p>
+              )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="p-3 rounded-2xl bg-[#131B2E] border border-slate-800">
+                  <span className="text-[10px] font-mono uppercase text-slate-500 block">Assigned Date</span>
+                  <span className="font-bold text-white mt-0.5 block">
+                    {currentAssignment.assignedAt ? new Date(currentAssignment.assignedAt).toLocaleDateString() : 'N/A'}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#131B2E] border border-slate-800">
+                  <span className="text-[10px] font-mono uppercase text-slate-500 block">Due Date</span>
+                  <span className="font-bold text-white mt-0.5 block">
+                    {currentProject?.dueDate ? new Date(currentProject.dueDate).toLocaleDateString() : 'N/A'}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#131B2E] border border-slate-800">
+                  <span className="text-[10px] font-mono uppercase text-slate-500 block">Progress</span>
+                  <span className="font-bold text-[#00FFC6] mt-0.5 block">{currentProject?.progress ?? 0}%</span>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#131B2E] border border-slate-800">
+                  <span className="text-[10px] font-mono uppercase text-slate-500 block">Submission</span>
+                  <span className="font-bold text-amber-300 mt-0.5 block">Not Submitted Yet</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>
+                  This project is assigned to {currentEmployee?.user?.name}, and no submission has been uploaded yet.
+                </span>
+              </div>
+            </div>
+          ) : !currentSubmission ? (
             <div className="p-16 text-center bg-[#0F172A] border border-[#334155] rounded-3xl text-slate-400 text-xs">
               Select a submission from the list on the left to start code review and isolated execution.
             </div>

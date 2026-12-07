@@ -339,7 +339,7 @@ export const AdminEmployees = () => {
               }`}
           >
             <FolderGit2 className="w-3.5 h-3.5" />
-            <span>Assigned Projects ({managedProjects.length})</span>
+            <span>Assigned Projects ({managedProjects.filter((p) => Boolean(p.assignedEmployee)).length})</span>
           </button>
         </div>
       </div>
@@ -801,15 +801,17 @@ export const AdminEmployees = () => {
                       </td>
                     </tr>
                   ) : (
-                    managedProjects.map((proj, idx) => (
+                    managedProjects
+                      .filter((proj) => Boolean(proj.assignedEmployee))
+                      .map((proj, idx) => (
                       <tr key={proj.id} className="hover:bg-[#131B2E]/60 transition">
                         <td className="py-3.5 px-4 font-mono font-bold text-slate-400">{idx + 1}</td>
-                        <td className="py-3.5 px-4 font-bold text-white">{proj.name}</td>
+                        <td className="py-3.5 px-4 font-bold text-white">{proj.title}</td>
                         <td className="py-3.5 px-4">
-                          {proj.employee ? (
+                          {proj.assignedEmployee ? (
                             <span className="text-slate-200">
-                              {proj.employee.name}{' '}
-                              <span className="text-slate-500 font-mono text-[10px]">({proj.employee.employeeId})</span>
+                              {proj.assignedEmployee.name}{' '}
+                              <span className="text-slate-500 font-mono text-[10px]">({proj.assignedEmployee.employeeId})</span>
                             </span>
                           ) : (
                             <span className="text-slate-500 italic">Unassigned</span>
@@ -817,7 +819,7 @@ export const AdminEmployees = () => {
                         </td>
                         <td className="py-3.5 px-4">
                           <span className="px-2 py-0.5 rounded font-mono text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                            {proj.primaryTechnology || 'Multi-stack'}
+                            {proj.primarySkill || 'Multi-stack'}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
@@ -837,10 +839,14 @@ export const AdminEmployees = () => {
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <Link
-                            to="/admin/task-submissions"
+                            to={
+                              proj.submissionId
+                                ? `/admin/project-reviews/${proj.submissionId}`
+                                : `/admin/managed-projects/inspect/${proj.assignmentId}`
+                            }
                             className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#C084FC] text-white font-bold text-[11px] hover:brightness-110"
                           >
-                            Reviews
+                            Inspect
                           </Link>
                         </td>
                       </tr>
