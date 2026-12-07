@@ -22,7 +22,32 @@ import {
   Briefcase,
   Trash2,
   Send,
+  RefreshCw,
+  Copy,
+  Check,
 } from 'lucide-react';
+
+const generateEmployeePassword = (length = 12) => {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '@#$%!';
+  const all = upper + lower + digits + symbols;
+  const pick = (charset) => {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return charset[arr[0] % charset.length];
+  };
+  const chars = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+  while (chars.length < length) chars.push(pick(all));
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    const j = arr[0] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
+};
 
 export const AdminEmployees = () => {
   const [searchParams] = useSearchParams();
@@ -39,12 +64,13 @@ export const AdminEmployees = () => {
   const [actionSuccess, setActionSuccess] = useState('');
 
   // Add Employee Form State
+  const initialGeneratedPassword = React.useMemo(() => generateEmployeePassword(), []);
   const [formData, setFormData] = useState({
     employeeId: '',
     name: '',
     email: '',
-    password: '',
-    confirmPassword: '',
+    password: initialGeneratedPassword,
+    confirmPassword: initialGeneratedPassword,
     department: 'Development',
     designation: '',
     primarySkill: 'Python',
@@ -53,8 +79,25 @@ export const AdminEmployees = () => {
   });
   const [submittingAdd, setSubmittingAdd] = useState(false);
   const [addError, setAddError] = useState('');
-  const [showAddPassword, setShowAddPassword] = useState(false);
+  const [showAddPassword, setShowAddPassword] = useState(true);
   const [showAddConfirmPassword, setShowAddConfirmPassword] = useState(false);
+  const [copiedAddPassword, setCopiedAddPassword] = useState(false);
+
+  const handleAutoGeneratePassword = () => {
+    const nextPwd = generateEmployeePassword();
+    setFormData((prev) => ({ ...prev, password: nextPwd, confirmPassword: nextPwd }));
+    setShowAddPassword(true);
+    setCopiedAddPassword(false);
+  };
+
+  const handleCopyAddPassword = async () => {
+    if (!formData.password) return;
+    try {
+      await navigator.clipboard.writeText(formData.password);
+      setCopiedAddPassword(true);
+      setTimeout(() => setCopiedAddPassword(false), 2000);
+    } catch {}
+  };
 
   // Edit Modal State
   const [editingEmp, setEditingEmp] = useState(null);
@@ -222,14 +265,17 @@ export const AdminEmployees = () => {
       setSubmittingAdd(true);
       const res = await adminPortalAPI.createEmployee(formData);
       if (res.success) {
-        setActionSuccess(`Employee ${formData.name} (${formData.employeeId}) created successfully!`);
+        setActionSuccess(
+          `Employee ${formData.name} (${formData.employeeId}) created successfully! Temp Password: ${formData.password}`
+        );
+        const nextPwd = generateEmployeePassword();
         // Reset form
         setFormData({
           employeeId: '',
           name: '',
           email: '',
-          password: '',
-          confirmPassword: '',
+          password: nextPwd,
+          confirmPassword: nextPwd,
           department: 'Development',
           designation: '',
           primarySkill: 'Python',
@@ -560,27 +606,67 @@ export const AdminEmployees = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Temporary Password *</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-[#A855F7]"
-                />
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-bold text-slate-300">Temporary Password (Auto-Generated) *</label>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleAutoGeneratePassword}
+                      className="px-2 py-0.5 rounded-lg bg-[#A855F7]/20 hover:bg-[#A855F7]/30 text-[#D8B4FE] border border-[#A855F7]/40 text-[10px] font-bold flex items-center gap-1 transition"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Auto-Generate</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyAddPassword}
+                      className="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold flex items-center gap-1 transition"
+                    >
+                      {copiedAddPassword ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedAddPassword ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showAddPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Auto-generated password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full p-2.5 pr-9 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white font-mono focus:outline-none focus:border-[#A855F7]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    title={showAddPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showAddPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label className="block font-bold text-slate-300 mb-1">Confirm Password *</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white focus:outline-none focus:border-[#A855F7]"
-                />
+                <div className="relative">
+                  <input
+                    type={showAddConfirmPassword ? 'text' : 'password'}
+                    required
+                    placeholder="••••••••"
+                    value={formData.confirmPassword}
+                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    className="w-full p-2.5 pr-9 rounded-xl border border-slate-700 bg-[#0B0F1A] text-white font-mono focus:outline-none focus:border-[#A855F7]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAddConfirmPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    title={showAddConfirmPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showAddConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             </div>
 
