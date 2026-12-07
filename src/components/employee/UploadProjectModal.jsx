@@ -40,6 +40,7 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
   useEffect(() => {
     if (isOpen) {
       setError('');
+      setFile(null);
       // Fetch employee's assigned projects for dropdown
       employeeAPI.getProjects().then((res) => {
         if (res.success && res.projects) {
@@ -56,13 +57,46 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
     }
   }, [isOpen, defaultProjectId]);
 
+  const selectedProject =
+    selectedProjectId !== 'new'
+      ? assignedProjects.find((p) => p.id === selectedProjectId) || null
+      : null;
+
+  // Populate form fields whenever selectedProject changes so previous upload data is shown & editable
+  useEffect(() => {
+    if (!isOpen) return;
+    if (selectedProjectId === 'new') {
+      setTitle('');
+      setPrimarySkill('Python');
+      setFramework('');
+      setDatabase('PostgreSQL');
+      setDescription('');
+      setGithubUrl('');
+      setLiveDemoUrl('');
+      setReadmeContent('');
+    } else if (selectedProject) {
+      setTitle(selectedProject.title || '');
+      setPrimarySkill(selectedProject.primaryTechnology || 'Python');
+      setFramework(selectedProject.framework || '');
+      setDatabase(selectedProject.database || '');
+      setDescription(selectedProject.description || '');
+      setGithubUrl(selectedProject.githubUrl || '');
+      setLiveDemoUrl(selectedProject.liveDemoUrl || '');
+      setReadmeContent(selectedProject.readmeContent || '');
+    }
+  }, [isOpen, selectedProjectId, selectedProject]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!file && !githubUrl.trim() && !liveDemoUrl.trim()) {
+    const hasExistingDeliverable = Boolean(
+      selectedProject?.currentVersion || selectedProject?.fileName || selectedProject?.githubUrl
+    );
+
+    if (!file && !githubUrl.trim() && !liveDemoUrl.trim() && !hasExistingDeliverable) {
       setError('Please select a project package file (.zip) or provide a GitHub repository URL.');
       return;
     }
@@ -80,13 +114,16 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
       if (liveDemoUrl.trim()) formData.append('liveDemoUrl', liveDemoUrl.trim());
       if (readmeContent.trim()) formData.append('readmeContent', readmeContent.trim());
 
-      if (selectedProjectId === 'new') {
-        formData.append('title', title.trim() || (file ? file.name.replace(/\.[^/.]+$/, '') : 'Project Deliverable'));
-        formData.append('primarySkill', primarySkill);
-        if (framework.trim()) formData.append('framework', framework.trim());
-        if (database.trim()) formData.append('database', database.trim());
-        if (description.trim()) formData.append('description', description.trim());
+      if (title.trim()) formData.append('title', title.trim());
+      if (primarySkill) formData.append('primarySkill', primarySkill);
+      if (framework.trim()) formData.append('framework', framework.trim());
+      if (database.trim()) formData.append('database', database.trim());
+      if (description.trim()) formData.append('description', description.trim());
 
+      if (selectedProjectId === 'new') {
+        if (!title.trim() && file) {
+          formData.set('title', file.name.replace(/\.[^/.]+$/, ''));
+        }
         const res = await employeeAPI.uploadDirectProject(formData);
         if (res.success) {
           onClose();
@@ -121,11 +158,9 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-black text-white">Upload Project Deliverable</h2>
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-[#00FFC6]/15 text-[#00FFC6] border border-[#00FFC6]/30">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Live Output
-                </span>
+                <h2 className="text-sm sm:text-base font-black text-white">
+                  {selectedProject ? 'Update Project Deliverable' : 'Upload Project Deliverable'}
+                </h2>
               </div>
             </div>
           </div>
@@ -164,52 +199,57 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
               </select>
             </div>
 
-            {/* New Project Specifications (if 'new') */}
-            {selectedProjectId === 'new' && (
-              <div className="p-2.5 rounded-xl bg-[#070A12] border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-400">
-                  <span className="flex items-center gap-1 text-[#00FFC6]">
-                    <FolderGit2 className="w-3 h-3" />
-                    New Project Specifications
-                  </span>
-                  <span className="text-slate-500">* Required</span>
-                </div>
-                <div>
-                  <input
-                    type="text"
-                    placeholder="Project Name (e.g. Employee Portal)"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full p-2 rounded-lg border border-slate-700 bg-[#0F172A] text-white focus:outline-none focus:border-[#00FFC6] text-xs"
-                  />
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <select
-                    value={primarySkill}
-                    onChange={(e) => setPrimarySkill(e.target.value)}
-                    className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-cyan-300 font-bold focus:outline-none focus:border-[#00FFC6] text-xs"
-                  >
-                    {primarySkillsList.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                  <input
-                    type="text"
-                    placeholder="Framework"
-                    value={framework}
-                    onChange={(e) => setFramework(e.target.value)}
-                    className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-white focus:outline-none focus:border-[#00FFC6] text-xs"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Database"
-                    value={database}
-                    onChange={(e) => setDatabase(e.target.value)}
-                    className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-white focus:outline-none focus:border-[#00FFC6] text-xs"
-                  />
-                </div>
+            {/* Project Specifications (shown & editable for both new and previously uploaded projects) */}
+            <div className="p-2.5 rounded-xl bg-[#070A12] border border-slate-800 space-y-2">
+              <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-400">
+                <span className="flex items-center gap-1 text-[#00FFC6]">
+                  <FolderGit2 className="w-3 h-3" />
+                  {selectedProject ? 'Project Details (Editable)' : 'New Project Specifications'}
+                </span>
+                <span className="text-slate-500">{selectedProject ? 'Pre-filled' : '* Required'}</span>
               </div>
-            )}
+              <div>
+                <input
+                  type="text"
+                  placeholder="Project Name (e.g. Employee Portal)"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full p-2 rounded-lg border border-slate-700 bg-[#0F172A] text-white focus:outline-none focus:border-[#00FFC6] text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <select
+                  value={primarySkill}
+                  onChange={(e) => setPrimarySkill(e.target.value)}
+                  className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-cyan-300 font-bold focus:outline-none focus:border-[#00FFC6] text-xs"
+                >
+                  {primarySkillsList.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Framework"
+                  value={framework}
+                  onChange={(e) => setFramework(e.target.value)}
+                  className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-white focus:outline-none focus:border-[#00FFC6] text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Database"
+                  value={database}
+                  onChange={(e) => setDatabase(e.target.value)}
+                  className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-white focus:outline-none focus:border-[#00FFC6] text-xs"
+                />
+              </div>
+              <textarea
+                rows={2}
+                placeholder="Project Description (optional)"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full p-2 rounded-lg border border-slate-700 bg-[#0F172A] text-slate-200 focus:outline-none focus:border-[#00FFC6] text-xs resize-none"
+              />
+            </div>
 
             {/* Deliverable Source Package - Compact */}
             <div className="p-2.5 rounded-xl bg-[#0B0F1A] border border-slate-800 space-y-2">
@@ -230,6 +270,12 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
                   className="w-full p-1.5 rounded-lg border border-slate-700 bg-[#0F172A] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-[#00FFC6] file:text-black cursor-pointer text-xs"
                 />
               </div>
+              {selectedProject && (selectedProject.fileName || selectedProject.currentVersion) && !file && (
+                <p className="text-[10px] text-cyan-300 font-mono truncate">
+                  Previously uploaded: {selectedProject.currentVersion || 'v1'}
+                  {selectedProject.fileName ? ` • ${selectedProject.fileName}` : ''} (upload a new ZIP to replace, or keep as-is)
+                </p>
+              )}
               {file && (
                 <p className="text-[10px] text-[#00FFC6] font-mono truncate">
                   ✓ Selected: {file.name} ({(file.size / (1024 * 1024)).toFixed(2)} MB)
@@ -290,7 +336,7 @@ export const UploadProjectModal = ({ isOpen, onClose, onSuccess, defaultProjectI
               className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#00FFC6] text-[#0A0713] font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-neon-glow flex items-center gap-1.5 transition"
             >
               <UploadCloud className="w-3.5 h-3.5" />
-              <span>{submitting ? 'Uploading & Building...' : '🚀 Upload & Launch'}</span>
+              <span>{submitting ? 'Uploading...' : selectedProject ? 'Save & Upload Update' : 'Upload Project'}</span>
             </button>
           </div>
         </form>

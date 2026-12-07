@@ -54,11 +54,8 @@ export const EmployeeProjects = () => {
 
   const handleUploadSuccess = (res) => {
     fetchProjects();
-    const vId = res.version?.id;
-    const vUrl = res.version?.liveDemoUrl || (vId ? `/previews/managed-${vId}/` : null);
-    if (vUrl) {
-      openPreview(vUrl, `${res.project?.title || 'Project'} (v${res.version?.versionNumber || 1})`, vId);
-    }
+    setSuccessMsg(`Project "${res.project?.title || 'Deliverable'}" uploaded successfully!`);
+    setTimeout(() => setSuccessMsg(''), 4000);
   };
 
   const handleDeleteProject = async () => {
@@ -305,17 +302,6 @@ export const EmployeeProjects = () => {
 
                 {/* Action Buttons */}
                 <div className="pt-4 mt-2 border-t border-slate-800/80 flex items-center gap-2">
-                  {p.liveDemoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => openPreview(p.liveDemoUrl, `${p.title} (${p.currentVersion || 'v1'})`)}
-                      className="px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-[#00FFC6] text-[#0A0713] font-black text-xs hover:brightness-110 transition flex items-center justify-center gap-1.5 shadow-sm"
-                      title="View Live Sandbox Output Screen"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Output</span>
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => {

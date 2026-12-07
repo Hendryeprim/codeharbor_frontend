@@ -520,14 +520,6 @@ export const EmployeeProjectDetails = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openPreview(v.liveDemoUrl || `/previews/managed-${v.id}/`, `${project.title} (v${v.versionNumber})`, v.id)}
-                        className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-[#00FFC6] text-black font-extrabold flex items-center gap-1.5 font-mono text-[11px] hover:brightness-110 shadow-sm"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>View Output Screen & Terminal</span>
-                      </button>
                       {v.githubUrl && (
                         <a
                           href={v.githubUrl}
@@ -549,48 +541,26 @@ export const EmployeeProjectDetails = () => {
                     </div>
                   )}
 
-                  {/* Automated Execution Results if available */}
+                  {/* Automated Execution Status (without exposing output/terminal to employee) */}
                   {latestExec && (
                     <div className="p-3.5 rounded-xl bg-[#0B0F1A] border border-slate-800 space-y-2">
                       <div className="flex items-center justify-between font-mono text-[11px]">
                         <span className="text-slate-400 font-bold uppercase flex items-center gap-1.5">
                           <Terminal className="w-3.5 h-3.5 text-purple-400" />
-                          <span>Automated Sandbox Verification</span>
+                          <span>Submission Status</span>
                         </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openPreview(v.liveDemoUrl || `/previews/managed-${v.id}/`, `${project.title} (v${v.versionNumber})`, v.id)}
-                            className="text-[10px] text-cyan-400 hover:underline font-mono"
-                          >
-                            Open Live Console ↗
-                          </button>
-                          <span
-                            className={`font-black px-2 py-0.5 rounded ${
-                              latestExec.status === 'COMPLETED'
-                                ? 'bg-emerald-500/20 text-emerald-400'
-                                : latestExec.status === 'RUNNING'
-                                ? 'bg-amber-500/20 text-amber-400 animate-pulse'
-                                : 'bg-rose-500/20 text-rose-400'
-                            }`}
-                          >
-                            {latestExec.status}
-                          </span>
-                        </div>
+                        <span
+                          className={`font-black px-2 py-0.5 rounded ${
+                            latestExec.status === 'COMPLETED'
+                              ? 'bg-emerald-500/20 text-emerald-400'
+                              : latestExec.status === 'RUNNING'
+                              ? 'bg-amber-500/20 text-amber-400 animate-pulse'
+                              : 'bg-rose-500/20 text-rose-400'
+                          }`}
+                        >
+                          {latestExec.status}
+                        </span>
                       </div>
-
-                      {/* Real Terminal Output Console right on the version card */}
-                      {latestExec.consoleLogs && (
-                        <div className="mt-2 rounded-lg bg-[#060814] border border-slate-800/80 overflow-hidden">
-                          <div className="bg-[#0B0F24] px-3 py-1 border-b border-slate-800 text-[10px] font-mono text-slate-400 flex items-center justify-between">
-                            <span>Execution & Error Logs</span>
-                            <span className="text-purple-300">Terminal Output</span>
-                          </div>
-                          <pre className="p-2.5 text-[10px] font-mono text-slate-300 max-h-36 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
-                            {latestExec.consoleLogs}
-                          </pre>
-                        </div>
-                      )}
 
                       {latestExec.testResults && latestExec.testResults.length > 0 && (
                         <div className="space-y-1">
