@@ -46,6 +46,7 @@ export const WhatsAppChatLayout = ({
   activeThreadId = 'ADMIN',
   onSelectThread,
   activeThreadMeta = null,
+  adminOnline = false,
   messages = [],
   systemNotifications = [],
   loadingThreads = false,
@@ -329,12 +330,27 @@ export const WhatsAppChatLayout = ({
                           isSelected ? 'bg-[#2A3942]' : 'hover:bg-[#202C33]'
                         }`}
                       >
-                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-white font-black text-xs shrink-0">
-                          {initials}
+                        <div className="relative shrink-0">
+                          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-white font-black text-xs">
+                            {initials}
+                          </div>
+                          {t.isOnline && (
+                            <span
+                              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#111B21] animate-pulse"
+                              title="Online"
+                            />
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-white truncate">{t.name}</span>
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="text-xs font-bold text-white truncate">{t.name}</span>
+                              {t.isOnline && (
+                                <span className="text-[9px] font-mono font-bold text-emerald-400 shrink-0">
+                                  online
+                                </span>
+                              )}
+                            </div>
                             <span className="text-[10px] text-slate-400 font-mono shrink-0">
                               {t.lastAt ? formatChatTime(t.lastAt) : ''}
                             </span>
@@ -384,28 +400,42 @@ export const WhatsAppChatLayout = ({
           {/* Chat Header */}
           <div className="px-4 py-3 bg-[#202C33] border-b border-slate-800 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#00A884] to-[#0EA5E9] flex items-center justify-center text-white font-black text-xs shrink-0">
-                {role === 'ADMIN'
-                  ? activeThreadId === 'ALL'
-                    ? 'ALL'
-                    : String(activeThreadMeta?.name || 'E').slice(0, 2).toUpperCase()
-                  : 'AD'}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-sm font-bold text-white truncate">
+              <div className="relative shrink-0">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#00A884] to-[#0EA5E9] flex items-center justify-center text-white font-black text-xs">
                   {role === 'ADMIN'
                     ? activeThreadId === 'ALL'
-                      ? 'All Employees (Broadcast Channel)'
-                      : activeThreadMeta?.name || 'Select an Employee'
-                    : 'CoderHarbor Admin'}
-                </h2>
+                      ? 'ALL'
+                      : String(activeThreadMeta?.name || 'E').slice(0, 2).toUpperCase()
+                    : 'AD'}
+                </div>
+                {((role === 'ADMIN' && activeThreadMeta?.isOnline) || (role === 'EMPLOYEE' && adminOnline)) && (
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#202C33]" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-bold text-white truncate">
+                    {role === 'ADMIN'
+                      ? activeThreadId === 'ALL'
+                        ? 'All Employees (Broadcast Channel)'
+                        : activeThreadMeta?.name || 'Select an Employee'
+                      : 'CoderHarbor Admin'}
+                  </h2>
+                  {((role === 'ADMIN' && activeThreadMeta?.isOnline) || (role === 'EMPLOYEE' && adminOnline)) && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold">
+                      ● Online
+                    </span>
+                  )}
+                </div>
                 <p className="text-[11px] text-slate-400 font-mono truncate">
                   {role === 'ADMIN'
                     ? activeThreadId === 'ALL'
-                      ? `${threads.length} active employees`
+                      ? `${threads.filter((t) => t.isOnline).length} online • ${threads.length} active employees`
                       : activeThreadMeta
-                      ? `${activeThreadMeta.employeeId} • ${activeThreadMeta.primarySkill} • ${activeThreadMeta.designation}`
+                      ? `${activeThreadMeta.employeeId} • ${activeThreadMeta.primarySkill} • ${activeThreadMeta.isOnline ? 'Online now' : 'Offline'}`
                       : ''
+                    : adminOnline
+                    ? 'Online now • Official Admin Chat & Media Channel'
                     : 'Official Admin Chat & Media Channel'}
                 </p>
               </div>

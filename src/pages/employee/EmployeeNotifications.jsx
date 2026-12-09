@@ -5,6 +5,7 @@ import { WhatsAppChatLayout } from '../../components/common/WhatsAppChatLayout';
 export const EmployeeNotifications = () => {
   const [messages, setMessages] = useState([]);
   const [systemNotifications, setSystemNotifications] = useState([]);
+  const [adminOnline, setAdminOnline] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -16,6 +17,7 @@ export const EmployeeNotifications = () => {
       if (res.success) {
         setMessages(res.messages || []);
         setSystemNotifications(res.systemNotifications || []);
+        setAdminOnline(Boolean(res.adminOnline));
       }
     } catch (err) {
       if (!silent) setError(err.message || 'Failed to load messages.');
@@ -76,6 +78,7 @@ export const EmployeeNotifications = () => {
     <WhatsAppChatLayout
       role="EMPLOYEE"
       activeThreadId="ADMIN"
+      adminOnline={adminOnline}
       messages={messages}
       systemNotifications={systemNotifications}
       loadingMessages={loadingMessages}

@@ -436,7 +436,15 @@ export const AdminEmployees = () => {
                         <td className="py-3.5 px-4 font-mono font-bold text-slate-400">{idx + 1}</td>
                         <td className="py-3.5 px-4 font-mono font-bold text-cyan-400">{emp.employeeId}</td>
                         <td className="py-3.5 px-4">
-                          <p className="font-bold text-white">{emp.name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-bold text-white">{emp.name}</p>
+                            {emp.isOnline && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-mono font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                Online
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[11px] text-slate-400">{emp.email}</p>
                         </td>
                         <td className="py-3.5 px-4">
