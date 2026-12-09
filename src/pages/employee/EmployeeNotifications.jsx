@@ -59,6 +59,19 @@ export const EmployeeNotifications = () => {
     }
   };
 
+  const handleDeleteMessage = async (messageId) => {
+    if (!messageId) return;
+    setError('');
+    try {
+      const res = await employeeAPI.deleteChatMessage(messageId);
+      if (res.success) {
+        setMessages((prev) => prev.filter((m) => m.id !== messageId));
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to delete message.');
+    }
+  };
+
   return (
     <WhatsAppChatLayout
       role="EMPLOYEE"
@@ -69,6 +82,7 @@ export const EmployeeNotifications = () => {
       sending={sending}
       error={error}
       onSendMessage={handleSendMessage}
+      onDeleteMessage={handleDeleteMessage}
       onRefresh={() => fetchChat()}
     />
   );

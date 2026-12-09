@@ -314,6 +314,8 @@ export const adminPortalAPI = {
   getChatMessages: (employeeProfileId) => apiRequest(`/admin/chat/messages/${employeeProfileId}`),
   sendChatMessage: (formData) =>
     apiRequest('/admin/chat/send', { method: 'POST', body: formData }),
+  deleteChatMessage: (messageId) =>
+    apiRequest(`/admin/chat/messages/${messageId}`, { method: 'DELETE' }),
   getAuditLogs: () => apiRequest('/admin/audit-logs'),
 };
 
@@ -360,6 +362,8 @@ export const employeeAPI = {
   getChatMessages: () => apiRequest('/employee/chat/messages'),
   sendChatMessage: (formData) =>
     apiRequest('/employee/chat/send', { method: 'POST', body: formData }),
+  deleteChatMessage: (messageId) =>
+    apiRequest(`/employee/chat/messages/${messageId}`, { method: 'DELETE' }),
   markAllNotificationsRead: () =>
     apiRequest('/employee/notifications/read-all', { method: 'PATCH' }),
   markNotificationRead: (id) =>

@@ -16,6 +16,7 @@ import {
   Users,
   MessageCircle,
   Bell,
+  Trash2,
 } from 'lucide-react';
 
 const formatBytes = (bytes = 0) => {
@@ -52,6 +53,7 @@ export const WhatsAppChatLayout = ({
   sending = false,
   error = '',
   onSendMessage,
+  onDeleteMessage,
   onRefresh,
 }) => {
   const [search, setSearch] = useState('');
@@ -438,9 +440,9 @@ export const WhatsAppChatLayout = ({
                         </span>
                       </div>
                     )}
-                    <div className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`flex ${isMine ? 'justify-end' : 'justify-start'} group`}>
                       <div
-                        className={`max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 shadow-md ${
+                        className={`relative max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 shadow-md ${
                           isMine
                             ? 'bg-[#005C4B] text-white rounded-tr-sm'
                             : 'bg-[#202C33] text-slate-100 rounded-tl-sm border border-slate-700/60'
@@ -465,7 +467,17 @@ export const WhatsAppChatLayout = ({
                             {msg.text}
                           </p>
                         )}
-                        <div className="flex items-center justify-end gap-1 mt-1 text-[9px] text-slate-300/75 font-mono">
+                        <div className="flex items-center justify-end gap-1.5 mt-1 text-[9px] text-slate-300/75 font-mono">
+                          {(isMine || role === 'ADMIN') && onDeleteMessage && msg.id && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteMessage(msg.id)}
+                              className="opacity-70 hover:opacity-100 text-rose-300 hover:text-rose-200 transition mr-1"
+                              title="Delete message"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
                           <span>{formatChatTime(msg.createdAt)}</span>
                           {isMine && <CheckCheck className="w-3 h-3 text-[#53BDEB]" />}
                         </div>

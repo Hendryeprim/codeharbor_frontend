@@ -100,6 +100,20 @@ export const AdminNotifications = () => {
     }
   };
 
+  const handleDeleteMessage = async (messageId) => {
+    if (!messageId) return;
+    setError('');
+    try {
+      const res = await adminPortalAPI.deleteChatMessage(messageId);
+      if (res.success) {
+        setMessages((prev) => prev.filter((m) => m.id !== messageId));
+        fetchThreads(true);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to delete message.');
+    }
+  };
+
   const activeThreadMeta = threads.find((t) => t.profileId === activeThreadId) || null;
 
   return (
@@ -116,6 +130,7 @@ export const AdminNotifications = () => {
       sending={sending}
       error={error}
       onSendMessage={handleSendMessage}
+      onDeleteMessage={handleDeleteMessage}
       onRefresh={() => {
         fetchThreads();
         fetchMessages(activeThreadId);
