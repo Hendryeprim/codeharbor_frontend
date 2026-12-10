@@ -22,6 +22,7 @@ import { Register } from './pages/public/Register';
 import { DigitalLicense } from './pages/public/DigitalLicense';
 import { TermsConditions } from './pages/public/TermsConditions';
 import { PrivacyPolicy } from './pages/public/PrivacyPolicy';
+import { SourceCodeEscrow } from './pages/public/SourceCodeEscrow';
 
 // Customer Pages
 import { CustomerDashboard } from './pages/customer/CustomerDashboard';
@@ -90,6 +91,8 @@ export default function App() {
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="license" element={<DigitalLicense />} />
+            <Route path="refund" element={<DigitalLicense />} />
+            <Route path="security" element={<SourceCodeEscrow />} />
             <Route path="terms" element={<TermsConditions />} />
             <Route path="privacy" element={<PrivacyPolicy />} />
           </Route>
