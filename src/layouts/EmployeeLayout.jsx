@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { employeeAPI } from '../services/api';
+import { employeeAPI, getApiBaseUrl } from '../services/api';
 import {
   LayoutDashboard,
   FolderGit2,
@@ -28,6 +28,7 @@ export const EmployeeLayout = () => {
 
   useEffect(() => {
     const fetchNotifs = async () => {
+      if (document.visibilityState === 'hidden') return;
       try {
         const res = await employeeAPI.getNotifications();
         if (res.success && res.notifications) {
@@ -38,9 +39,32 @@ export const EmployeeLayout = () => {
         }
       } catch (e) {}
     };
+    const sendOfflineSignal = () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        fetch(`${getApiBaseUrl()}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          keepalive: true,
+        }).catch(() => {});
+      } catch {}
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') fetchNotifs();
+    };
+
     fetchNotifs();
-    const timer = setInterval(fetchNotifs, 25000);
-    return () => clearInterval(timer);
+    const timer = setInterval(fetchNotifs, 15000);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', sendOfflineSignal);
+    window.addEventListener('beforeunload', sendOfflineSignal);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', sendOfflineSignal);
+      window.removeEventListener('beforeunload', sendOfflineSignal);
+    };
   }, []);
 
   const handleLogout = async () => {
