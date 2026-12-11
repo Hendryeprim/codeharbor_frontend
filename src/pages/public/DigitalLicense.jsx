@@ -71,7 +71,7 @@ export const DigitalLicense = () => {
           <ul className="list-disc list-inside space-y-1.5 text-slate-300">
             <li><strong className="text-white">Digital Goods Nature:</strong> Because source code archives are downloadable digital products, completed purchases are generally non-refundable once the archive has been downloaded.</li>
             <li><strong className="text-white">Eligible Refund Cases:</strong> A full refund or replacement is issued within <strong className="text-white">7 business days</strong> if: (a) a duplicate payment occurred, (b) the downloaded archive is corrupted and our engineering team cannot supply a working build within 72 hours, or (c) the deliverables materially differ from the listed technical specification.</li>
-            <li><strong className="text-white">How to Request a Refund:</strong> Email your order ID and issue details to <span className="text-[#00FFC6] font-mono">support@coderharbor.com</span>. Approved refunds are processed back to the original payment method within 5–7 working days.</li>
+            <li><strong className="text-white">How to Request a Refund:</strong> Email your order ID and issue details to <span className="text-[#00FFC6] font-mono">hr@tamilinfotechnology.com</span>. Approved refunds are processed back to the original payment method within 5–7 working days.</li>
           </ul>
         </section>
 
@@ -80,8 +80,8 @@ export const DigitalLicense = () => {
           <div className="text-xs space-y-1">
             <p className="font-bold text-white">Licensing &amp; Billing Support</p>
             <p className="text-slate-300">
-              Reach us at <span className="text-[#00FFC6] font-mono">support@coderharbor.com</span> or{' '}
-              <span className="text-white font-mono">+91 96000 45602</span> for custom enterprise licensing or refund assistance.
+              Reach us at <span className="text-[#00FFC6] font-mono">hr@tamilinfotechnology.com</span> or{' '}
+              <span className="text-white font-mono">+91 80567 80587</span> for custom enterprise licensing or refund assistance.
             </p>
           </div>
         </section>

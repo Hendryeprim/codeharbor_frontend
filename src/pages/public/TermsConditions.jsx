@@ -77,8 +77,8 @@ export const TermsConditions = () => {
           <div className="text-xs space-y-1">
             <p className="font-bold text-white">Questions or Legal Notices</p>
             <p className="text-slate-300">
-              Contact <span className="text-[#00FFC6] font-mono">support@coderharbor.com</span> or call{' '}
-              <span className="text-white font-mono">+91 96000 45602</span> — TRIDIN SOFTWARE PRIVATE LIMITED, TECCI PARK, OMR, Chennai 600119.
+              Contact <span className="text-[#00FFC6] font-mono">hr@tamilinfotechnology.com</span> or call{' '}
+              <span className="text-white font-mono">+91 80567 80587</span> — TRIDIN SOFTWARE PRIVATE LIMITED, TECCI PARK, OMR, Chennai 600119.
             </p>
           </div>
         </section>

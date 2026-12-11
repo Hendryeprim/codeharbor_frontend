@@ -70,8 +70,8 @@ export const ContactUs = () => {
                 <Mail className="w-5 h-5 text-[#A855F7] shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[10px] text-slate-400 font-bold uppercase">Direct Support Email</p>
-                  <a href="mailto:support@coderharbor.com" className="text-white font-mono hover:text-[#C084FC] transition">
-                    support@coderharbor.com
+                  <a href="mailto:hr@tamilinfotechnology.com" className="text-white font-mono hover:text-[#C084FC] transition">
+                    hr@tamilinfotechnology.com
                   </a>
                 </div>
               </div>
@@ -80,8 +80,8 @@ export const ContactUs = () => {
                 <Phone className="w-5 h-5 text-[#A855F7] shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[10px] text-slate-400 font-bold uppercase">Telephone / WhatsApp</p>
-                  <a href="tel:+919600045602" className="text-white font-mono hover:text-[#C084FC] transition">
-                    +91 96000 45602
+                  <a href="tel:+918056780587" className="text-white font-mono hover:text-[#C084FC] transition">
+                    +91 80567 80587
                   </a>
                 </div>
               </div>

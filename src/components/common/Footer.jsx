@@ -146,13 +146,13 @@ export const Footer = () => {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-200 shrink-0">
-              <a href="tel:+919600045602" className="flex items-center gap-1.5 hover:text-white transition">
+              <a href="tel:+918056780587" className="flex items-center gap-1.5 hover:text-white transition">
                 <Phone className="w-3.5 h-3.5 text-[#C084FC]" />
-                <span>+91 96000 45602</span>
+                <span>+91 80567 80587</span>
               </a>
-              <a href="mailto:support@coderharbor.com" className="flex items-center gap-1.5 hover:text-white transition">
+              <a href="mailto:hr@tamilinfotechnology.com" className="flex items-center gap-1.5 hover:text-white transition">
                 <Mail className="w-3.5 h-3.5 text-[#A855F7]" />
-                <span>support@coderharbor.com</span>
+                <span>hr@tamilinfotechnology.com</span>
               </a>
             </div>
           </div>

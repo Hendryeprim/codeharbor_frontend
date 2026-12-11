@@ -77,8 +77,8 @@ export const SourceCodeEscrow = () => {
           <div className="text-xs space-y-1">
             <p className="font-bold text-white">Escrow &amp; Security Desk — TRIDIN SOFTWARE PRIVATE LIMITED</p>
             <p className="text-slate-300">
-              Email <span className="text-[#00FFC6] font-mono">support@coderharbor.com</span> or call{' '}
-              <span className="text-white font-mono">+91 96000 45602</span>.
+              Email <span className="text-[#00FFC6] font-mono">hr@tamilinfotechnology.com</span> or call{' '}
+              <span className="text-white font-mono">+91 80567 80587</span>.
             </p>
           </div>
         </section>
