@@ -321,17 +321,6 @@ export const EmployeeProjects = () => {
                     <span>Details</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteError('');
-                      setDeleteConfirmProject(p);
-                    }}
-                    className="p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/60 text-rose-400 hover:text-rose-200 transition flex items-center justify-center"
-                    title="Delete Project"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
                 </div>
               </div>
             );
