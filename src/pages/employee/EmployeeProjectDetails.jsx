@@ -442,41 +442,34 @@ export const EmployeeProjectDetails = () => {
                     </div>
                   )}
 
-                  {/* Automated Execution Status (without exposing output/terminal to employee) */}
-                  {latestExec && (
-                    <div className="p-3.5 rounded-xl bg-[#0B0F1A] border border-slate-800 space-y-2">
-                      <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className="text-slate-400 font-bold uppercase flex items-center gap-1.5">
-                          <Terminal className="w-3.5 h-3.5 text-purple-400" />
-                          <span>Submission Status</span>
-                        </span>
-                        <span
-                          className={`font-black px-2 py-0.5 rounded ${
-                            latestExec.status === 'COMPLETED'
-                              ? 'bg-emerald-500/20 text-emerald-400'
-                              : latestExec.status === 'RUNNING'
-                              ? 'bg-amber-500/20 text-amber-400 animate-pulse'
-                              : 'bg-rose-500/20 text-rose-400'
-                          }`}
-                        >
-                          {latestExec.status}
-                        </span>
-                      </div>
-
-                      {latestExec.testResults && latestExec.testResults.length > 0 && (
-                        <div className="space-y-1">
-                          {latestExec.testResults.map((tr) => (
-                            <div key={tr.id} className="flex items-center justify-between text-[11px]">
-                              <span className="text-slate-300">{tr.testName}</span>
-                              <span className={tr.status === 'PASS' ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
-                                {tr.status}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                  {/* Submission Status (synchronized with Admin receipt & review decision, never sandbox FAILED) */}
+                  <div className="p-3.5 rounded-xl bg-[#0B0F1A] border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className="text-slate-400 font-bold uppercase flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Submission Status</span>
+                      </span>
+                      <span
+                        className={`font-black px-2.5 py-0.5 rounded ${
+                          latestFeedback?.status === 'APPROVED'
+                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                            : latestFeedback?.status === 'REVISION_REQUESTED'
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                            : latestFeedback?.status === 'REJECTED'
+                            ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                            : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                        }`}
+                      >
+                        {latestFeedback?.status === 'APPROVED'
+                          ? 'APPROVED'
+                          : latestFeedback?.status === 'REVISION_REQUESTED'
+                          ? 'REVISION REQUIRED'
+                          : latestFeedback?.status === 'REJECTED'
+                          ? 'REJECTED'
+                          : 'SUBMITTED SUCCESSFULLY'}
+                      </span>
                     </div>
-                  )}
+                  </div>
 
                   {/* Admin Feedback Box */}
                   {latestFeedback && (

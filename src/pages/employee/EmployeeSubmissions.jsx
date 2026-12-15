@@ -116,18 +116,26 @@ export const EmployeeSubmissions = () => {
                         </div>
                       </div>
 
-                      {/* Execution & Feedback Status */}
+                      {/* Synchronized Submission & Feedback Status */}
                       <div className="flex flex-col md:items-end gap-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-slate-400 uppercase font-mono">Sandbox:</span>
+                          <span className="text-[10px] text-slate-400 uppercase font-mono">Status:</span>
                           <span
-                            className={`font-mono font-bold px-2 py-0.5 rounded text-[10px] ${
-                              latestExec?.status === 'COMPLETED'
-                                ? 'bg-emerald-500/20 text-emerald-400'
-                                : 'bg-slate-800 text-slate-400'
+                            className={`font-mono font-bold px-2.5 py-0.5 rounded text-[10px] ${
+                              latestFeedback?.status === 'REVISION_REQUESTED'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                : latestFeedback?.status === 'REJECTED'
+                                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                             }`}
                           >
-                            {latestExec?.status || 'AWAITING RUN'}
+                            {latestFeedback?.status === 'APPROVED'
+                              ? 'APPROVED'
+                              : latestFeedback?.status === 'REVISION_REQUESTED'
+                              ? 'REVISION REQUIRED'
+                              : latestFeedback?.status === 'REJECTED'
+                              ? 'REJECTED'
+                              : 'SUBMITTED SUCCESSFULLY'}
                           </span>
                         </div>
 
