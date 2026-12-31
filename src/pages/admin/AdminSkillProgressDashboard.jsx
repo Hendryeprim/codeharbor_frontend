@@ -31,6 +31,45 @@ export const AdminSkillProgressDashboard = () => {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [selectedSkillIds, setSelectedSkillIds] = useState([]);
   const [savingSkills, setSavingSkills] = useState(false);
+  const [togglingLevelKey, setTogglingLevelKey] = useState('');
+
+  const handleToggleLevelLock = async (emp, skill, levelKey) => {
+    const currentAccess = skill.levelAccess || {
+      BASIC: true,
+      INTERMEDIATE: skill.unlockedLevel === 'INTERMEDIATE' || skill.unlockedLevel === 'ADVANCED',
+      ADVANCED: skill.unlockedLevel === 'ADVANCED',
+    };
+    const nextLevels = {
+      ...currentAccess,
+      [levelKey]: !currentAccess[levelKey],
+    };
+    const opKey = `${emp.id}:${skill.skillId}:${levelKey}`;
+    setTogglingLevelKey(opKey);
+    setActionError('');
+    try {
+      const res = await adminCurriculumAPI.updateSkillLevelAccess(emp.id, skill.skillId, nextLevels);
+      if (res.success) {
+        setMatrix((prev) =>
+          prev.map((row) =>
+            row.id !== emp.id
+              ? row
+              : {
+                  ...row,
+                  skills: row.skills.map((sk) =>
+                    sk.skillId !== skill.skillId ? sk : { ...sk, levelAccess: nextLevels }
+                  ),
+                }
+          )
+        );
+        const stateLabel = nextLevels[levelKey] ? 'Unlocked' : 'Locked';
+        setActionSuccess(`${emp.name} — ${skill.name} (${levelKey}) ${stateLabel}.`);
+      }
+    } catch (err) {
+      setActionError(err.message || 'Failed to update level access.');
+    } finally {
+      setTogglingLevelKey('');
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -244,38 +283,40 @@ export const AdminSkillProgressDashboard = () => {
                           />
                         </div>
 
-                        {/* Level Unlock Indicators */}
-                        <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-mono font-bold">
-                          <div
-                            className={`p-1.5 rounded-lg border ${
-                              s.basicCompleted
-                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
-                            }`}
-                          >
-                            Basic {s.basicCompleted ? '✓' : ''}
+                        {/* Interactive 3-Level Lock / Unlock Controls */}
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[9px] font-mono text-slate-500">
+                            <span>3-Level Access</span>
+                            <span>Click to Lock / Unlock</span>
                           </div>
-                          <div
-                            className={`p-1.5 rounded-lg border ${
-                              s.intermediateCompleted
-                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                : s.unlockedLevel === 'INTERMEDIATE' || s.unlockedLevel === 'ADVANCED'
-                                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                                : 'bg-slate-900 border-slate-800 text-slate-600'
-                            }`}
-                          >
-                            Inter {s.intermediateCompleted ? '✓' : s.unlockedLevel === 'BASIC' ? '🔒' : ''}
-                          </div>
-                          <div
-                            className={`p-1.5 rounded-lg border ${
-                              s.advancedCompleted
-                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                : s.unlockedLevel === 'ADVANCED'
-                                ? 'bg-purple-500/10 border-purple-500/30 text-purple-300'
-                                : 'bg-slate-900 border-slate-800 text-slate-600'
-                            }`}
-                          >
-                            Adv {s.advancedCompleted ? '✓' : s.unlockedLevel !== 'ADVANCED' ? '🔒' : ''}
+                          <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-mono font-bold">
+                            {[
+                              { key: 'BASIC', label: 'Basic', done: s.basicCompleted, defaultUnlocked: true, activeClass: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300' },
+                              { key: 'INTERMEDIATE', label: 'Inter', done: s.intermediateCompleted, defaultUnlocked: s.unlockedLevel === 'INTERMEDIATE' || s.unlockedLevel === 'ADVANCED', activeClass: 'bg-amber-500/15 border-amber-500/40 text-amber-300' },
+                              { key: 'ADVANCED', label: 'Adv', done: s.advancedCompleted, defaultUnlocked: s.unlockedLevel === 'ADVANCED', activeClass: 'bg-purple-500/15 border-purple-500/40 text-purple-300' },
+                            ].map((lvl) => {
+                              const isUnlocked = s.levelAccess ? Boolean(s.levelAccess[lvl.key]) : lvl.defaultUnlocked;
+                              const isBusy = togglingLevelKey === `${emp.id}:${s.skillId}:${lvl.key}`;
+                              return (
+                                <button
+                                  key={lvl.key}
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleToggleLevelLock(emp, s, lvl.key)}
+                                  title={`Click to ${isUnlocked ? 'Lock' : 'Unlock'} ${lvl.label} for ${emp.name}`}
+                                  className={`p-1.5 rounded-lg border transition flex items-center justify-center gap-1 cursor-pointer hover:brightness-110 disabled:opacity-60 ${
+                                    lvl.done
+                                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                                      : isUnlocked
+                                      ? lvl.activeClass
+                                      : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600'
+                                  }`}
+                                >
+                                  <span>{lvl.label}</span>
+                                  <span>{isBusy ? '...' : lvl.done ? '✓' : isUnlocked ? '🔓' : '🔒'}</span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
 

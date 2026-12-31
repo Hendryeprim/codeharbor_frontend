@@ -553,6 +553,11 @@ export const adminCurriculumAPI = {
       body: JSON.stringify(data),
     }),
   getProgressMatrix: () => apiRequest('/admin/curriculum/progress-matrix'),
+  updateSkillLevelAccess: (employeeProfileId, skillId, levels) =>
+    apiRequest(`/admin/curriculum/progress-matrix/${employeeProfileId}/${skillId}/levels`, {
+      method: 'PATCH',
+      body: JSON.stringify({ levels }),
+    }),
   getStats: () => apiRequest('/admin/curriculum/stats'),
 };
 

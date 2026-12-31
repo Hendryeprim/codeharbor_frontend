@@ -198,6 +198,12 @@ export const EmployeeDashboard = () => {
             {skills.map((s) => {
               const p = s.progress || {};
               const unlockedLevel = p.unlockedLevel || 'BASIC';
+              const isBasicUnlocked = s.levels?.BASIC?.isUnlocked ?? true;
+              const isInterUnlocked =
+                s.levels?.INTERMEDIATE?.isUnlocked ??
+                (unlockedLevel === 'INTERMEDIATE' || unlockedLevel === 'ADVANCED');
+              const isAdvUnlocked =
+                s.levels?.ADVANCED?.isUnlocked ?? unlockedLevel === 'ADVANCED';
               const isBasicDone = Boolean(p.basicCompleted);
               const isInterDone = Boolean(p.intermediateCompleted);
               const isAdvDone = Boolean(p.advancedCompleted);
@@ -242,15 +248,19 @@ export const EmployeeDashboard = () => {
                         className={`p-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 ${
                           isBasicDone
                             ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400'
-                            : 'bg-cyan-950/40 border-cyan-500/40 text-cyan-300'
+                            : isBasicUnlocked
+                            ? 'bg-cyan-950/40 border-cyan-500/40 text-cyan-300'
+                            : 'bg-slate-900/60 border-slate-800 text-slate-500 opacity-60'
                         }`}
                       >
                         <span className="text-[9px] uppercase tracking-wider text-slate-400">Level 1</span>
                         <span className="truncate">Basic</span>
                         {isBasicDone ? (
                           <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                        ) : (
+                        ) : isBasicUnlocked ? (
                           <Unlock className="w-3 h-3 text-cyan-400" />
+                        ) : (
+                          <Lock className="w-3 h-3 text-slate-500" />
                         )}
                       </div>
 
@@ -259,7 +269,7 @@ export const EmployeeDashboard = () => {
                         className={`p-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 ${
                           isInterDone
                             ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400'
-                            : unlockedLevel === 'INTERMEDIATE' || unlockedLevel === 'ADVANCED'
+                            : isInterUnlocked
                             ? 'bg-cyan-950/40 border-cyan-500/40 text-cyan-300'
                             : 'bg-slate-900/60 border-slate-800 text-slate-500 opacity-60'
                         }`}
@@ -268,7 +278,7 @@ export const EmployeeDashboard = () => {
                         <span className="truncate">Interm.</span>
                         {isInterDone ? (
                           <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                        ) : unlockedLevel === 'INTERMEDIATE' || unlockedLevel === 'ADVANCED' ? (
+                        ) : isInterUnlocked ? (
                           <Unlock className="w-3 h-3 text-cyan-400" />
                         ) : (
                           <Lock className="w-3 h-3 text-slate-500" />
@@ -280,7 +290,7 @@ export const EmployeeDashboard = () => {
                         className={`p-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1 ${
                           isAdvDone
                             ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400'
-                            : unlockedLevel === 'ADVANCED'
+                            : isAdvUnlocked
                             ? 'bg-cyan-950/40 border-cyan-500/40 text-cyan-300'
                             : 'bg-slate-900/60 border-slate-800 text-slate-500 opacity-60'
                         }`}
@@ -289,7 +299,7 @@ export const EmployeeDashboard = () => {
                         <span className="truncate">Advanced</span>
                         {isAdvDone ? (
                           <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                        ) : unlockedLevel === 'ADVANCED' ? (
+                        ) : isAdvUnlocked ? (
                           <Unlock className="w-3 h-3 text-cyan-400" />
                         ) : (
                           <Lock className="w-3 h-3 text-slate-500" />
