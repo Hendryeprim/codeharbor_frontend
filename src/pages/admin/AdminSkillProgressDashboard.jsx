@@ -14,6 +14,7 @@ import {
   Filter,
   X,
   Sparkles,
+  Search,
 } from 'lucide-react';
 
 export const AdminSkillProgressDashboard = () => {
@@ -32,6 +33,7 @@ export const AdminSkillProgressDashboard = () => {
   const [selectedSkillIds, setSelectedSkillIds] = useState([]);
   const [savingSkills, setSavingSkills] = useState(false);
   const [togglingLevelKey, setTogglingLevelKey] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleToggleLevelLock = async (emp, skill, levelKey) => {
     const currentAccess = skill.levelAccess || {
@@ -210,12 +212,24 @@ export const AdminSkillProgressDashboard = () => {
 
       {/* Progress Matrix by Employee */}
       <div className="space-y-4">
-        <h2 className="text-base font-black text-white flex items-center gap-2">
-          <span>Employee Skill Matrix</span>
-          <span className="text-xs font-mono text-slate-400 font-normal">
-            ({matrix.length} Employees)
-          </span>
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-base font-black text-white flex items-center gap-2">
+            <span>Employee Skill Matrix</span>
+            <span className="text-xs font-mono text-slate-400 font-normal">
+              ({matrix.length} Employees)
+            </span>
+          </h2>
+          <div className="relative w-full sm:w-72">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search employee name, ID, or skill..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0F172A] border border-[#334155] text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#A855F7]"
+            />
+          </div>
+        </div>
 
         {matrix.length === 0 ? (
           <div className="p-8 text-center bg-[#0F172A] border border-[#334155] rounded-3xl text-slate-400 text-xs">
@@ -223,7 +237,18 @@ export const AdminSkillProgressDashboard = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4">
-            {matrix.map((emp) => (
+            {matrix
+              .filter((emp) => {
+                if (!searchQuery.trim()) return true;
+                const q = searchQuery.toLowerCase();
+                return (
+                  String(emp.name || '').toLowerCase().includes(q) ||
+                  String(emp.employeeId || '').toLowerCase().includes(q) ||
+                  String(emp.email || '').toLowerCase().includes(q) ||
+                  (emp.skills || []).some((sk) => String(sk.name || '').toLowerCase().includes(q))
+                );
+              })
+              .map((emp) => (
               <div
                 key={emp.id}
                 className="p-5 rounded-3xl bg-[#0F172A] border border-[#334155]/80 space-y-4 shadow-harbor-sm"
